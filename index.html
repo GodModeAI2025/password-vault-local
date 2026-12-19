@@ -236,6 +236,7 @@
     summary{cursor:pointer;min-height:44px;padding-block:10px}
     @media(pointer:coarse),(max-width:620px){button:not([data-fid]){min-height:44px}}
 
+      @media screen and (max-width:540px){nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>
 <body>
@@ -254,14 +255,14 @@
 
     <nav class="tabs" id="mainNav" aria-label="Ansicht" hidden>
       <button type="button" data-view="vault" aria-selected="true">Tresor</button>
-      <button type="button" data-view="pqc" aria-selected="false">Post-Quantum Teilen &amp; Backup</button>
+      <button type="button" data-view="pqc" aria-selected="false">Teilen und sichern</button>
       <button type="button" data-view="generator" aria-selected="false">Generator</button>
-      <button type="button" data-view="audit" aria-selected="false">Sicherheits-Audit</button>
+      <button type="button" data-view="audit" aria-selected="false">Einträge prüfen</button>
     </nav>
 
     <div class="top-actions" id="unlockedActions" hidden>
-      <span class="pill" id="clipBadge" hidden><span class="dot"></span> Ablage löscht in <span id="clipSec">20</span>s</span>
-      <span class="pill warn" id="lockTimerBadge" title="Automatische Sperre">Auto-Lock: <span id="lockRem">05:00</span></span>
+      <span class="pill" id="clipBadge" hidden><span class="dot"></span> Löschversuch in <span id="clipSec">20</span>s</span>
+      <span class="pill warn" id="lockTimerBadge" title="Automatische Sperre">Sperre in <span id="lockRem">05:00</span></span>
       <button type="button" id="btnNewEntry" class="btn-primary">+ Neuer Eintrag</button>
       <button type="button" id="btnBackup">Backup</button>
       <button type="button" id="btnLockNow" class="btn-danger">Sperren</button>
@@ -314,7 +315,7 @@
           <div id="catList" class="stack" style="gap:4px"></div>
           <hr class="divider">
           <div>
-            <label class="lbl" for="autoLockSelect">Auto-Lock-Timer</label>
+            <label class="lbl" for="autoLockSelect">Automatische Sperre nach</label>
             <select id="autoLockSelect">
               <option value="1">1 Minute</option>
               <option value="5" selected>5 Minuten</option>
@@ -323,13 +324,14 @@
             </select>
           </div>
           <div>
-            <label class="lbl" for="clipClearSelect">Zwischenablage leeren nach</label>
+            <label class="lbl" for="clipClearSelect">Löschversuch für die Zwischenablage nach</label>
             <select id="clipClearSelect">
               <option value="10">10 Sekunden</option>
               <option value="20" selected>20 Sekunden</option>
               <option value="45">45 Sekunden</option>
               <option value="0">Aus</option>
             </select>
+            <p>Der Browser kann das Leeren der Zwischenablage verweigern. Auch später kopierte Inhalte können überschrieben werden. Verlauf und weitere Geräte bitte selbst prüfen.</p>
           </div>
         </aside>
 
@@ -362,8 +364,8 @@
             <strong>1. Eigenes Hybrid-PQC-Schlüsselpaar (ML-KEM-768 + ECDH P-256)</strong>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="btnGenPqcKey" class="btn-primary btn-sm">Neues Hybrid-Schlüsselpaar erzeugen</button>
-              <button type="button" id="btnCopyMyPub" class="btn-pale btn-sm">Public Key kopieren</button>
-              <button type="button" id="btnExportMyPub" class="btn-sm">Public Key (.json) speichern</button>
+              <button type="button" id="btnCopyMyPub" class="btn-pale btn-sm">Öffentlichen Schlüssel kopieren</button>
+              <button type="button" id="btnExportMyPub" class="btn-sm">Öffentlichen Schlüssel als JSON speichern</button>
             </div>
           </div>
           <div id="pqcKeyMeta" style="font-size:12.5px;color:var(--sub)"></div>
@@ -376,14 +378,14 @@
             <strong>2. Für Empfänger PQC-verschlüsseln (Encapsulate)</strong>
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center">
-                <label class="lbl" for="pqcRecipientPub">Empfänger Hybrid-Public-Key (JSON)</label>
-                <button type="button" id="btnUseOwnPub" class="btn-sm" style="margin-bottom:4px">Eigenen Key einfügen</button>
+                <label class="lbl" for="pqcRecipientPub">Öffentlicher Schlüssel des Empfängers (JSON)</label>
+                <button type="button" id="btnUseOwnPub" class="btn-sm" style="margin-bottom:4px">Eigenen öffentlichen Schlüssel einfügen</button>
               </div>
               <textarea id="pqcRecipientPub" class="mono" rows="4" placeholder='{"suite":"ML-KEM-768+ECDH-P256",...}'></textarea>
             </div>
             <div>
               <label class="lbl" for="pqcPlainInput">Geheimnis / Nachricht (oder unten kompletten Tresor wählen)</label>
-              <textarea id="pqcPlainInput" rows="3" placeholder="Geheime Zugangsdaten, API-Key oder Notiz..."></textarea>
+              <textarea id="pqcPlainInput" rows="3" placeholder="Geheime Zugangsdaten, API-Schlüssel oder Notiz..."></textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="btnPqcEncSecret" class="btn-primary btn-sm">Text PQC-verschlüsseln</button>
@@ -409,8 +411,8 @@
               <textarea id="pqcCipherIn" class="mono" rows="6" placeholder='{"suite":"ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM",...}'></textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" id="btnPqcDecrypt" class="btn-primary btn-sm">Entkapseln &amp; Entschlüsseln</button>
-              <button type="button" id="btnPqcMergeDecrypted" class="btn-pale btn-sm" hidden>Entschlüsselte Einträge in Tresor mergen</button>
+              <button type="button" id="btnPqcDecrypt" class="btn-primary btn-sm">Paket entschlüsseln</button>
+              <button type="button" id="btnPqcMergeDecrypted" class="btn-pale btn-sm" hidden>Entschlüsselte Einträge mit dem Tresor zusammenführen</button>
             </div>
             <div>
               <div class="lbl">Entschlüsselter Inhalt</div>
@@ -441,7 +443,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" id="btnGenRefresh" class="btn-primary">Neu generieren</button>
-          <button type="button" id="btnGenCopy" class="btn-pale">Kopieren (mit Auto-Clear)</button>
+          <button type="button" id="btnGenCopy" class="btn-pale">Erzeugtes Passwort kopieren</button>
         </div>
         <hr class="divider">
         <div id="genPwOpts" class="stack">
@@ -537,7 +539,7 @@
         <textarea id="enNotes" rows="3"></textarea>
       </div>
       <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
-        <button type="button" id="btnDelEntry" class="btn-danger" hidden>Löschen</button>
+        <button type="button" id="btnDelEntry" class="btn-danger" hidden>Geöffneten Eintrag löschen</button>
         <div style="display:flex;gap:8px;margin-left:auto">
           <button type="button" onclick="this.closest('dialog').close()">Abbrechen</button>
           <button type="submit" class="btn-primary">Verschlüsselt speichern</button>
@@ -567,7 +569,7 @@
           <input id="importPw" type="password" placeholder="Passwort der .vault.json...">
         </div>
         <div style="display:flex;gap:8px;margin-top:10px">
-          <button type="button" id="btnImportMerge" class="btn-primary">Entschlüsseln &amp; Merge</button>
+          <button type="button" id="btnImportMerge" class="btn-primary">Entschlüsseln und zusammenführen</button>
           <button type="button" id="btnImportReplace" class="btn-danger">Tresor ersetzen</button>
         </div>
       </div>
@@ -1039,6 +1041,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     async function copySecret(text, label) {
       try { await navigator.clipboard.writeText(text); } catch { prompt("Kopieren:", text); return; }
       showToast((label || "Wert") + " kopiert");
+      clearInterval(clipInterval);document.getElementById("clipBadge").hidden=true;
       const sec = Number(document.getElementById("clipClearSelect").value);
       if (sec > 0) {
         clearInterval(clipInterval);
@@ -1052,8 +1055,8 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
           if (state.clipCountdown <= 0) {
             clearInterval(clipInterval);
             badge.hidden = true;
-            try { await navigator.clipboard.writeText(""); } catch {}
-            showToast("Zwischenablage automatisch geleert");
+            try { await navigator.clipboard.writeText("");showToast("Leerer Text in die Zwischenablage geschrieben.") }
+            catch { showToast("Zwischenablage bitte selbst leeren. Browser hat den Zugriff verweigert.") }
           } else secEl.textContent = String(state.clipCountdown);
         }, 1000);
       }
@@ -1111,18 +1114,22 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
           (revealed && item.password ? '<div class="mono" style="margin-top:6px;padding:6px 10px;background:var(--bg);border-radius:8px;word-break:break-all">' + esc(item.password) + '</div>' : "") +
           (revealed && item.notes ? '<div style="font-size:12.5px;color:var(--sub);margin-top:5px">' + esc(item.notes) + '</div>' : "") +
         '</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-          (item.totpSecret ? '<div class="totp-box" data-totp-secret="' + esc(item.totpSecret) + '" title="Klicken zum Kopieren">··· ···</div>' : "") +
-          (item.username ? '<button type="button" class="btn-sm" data-copy-user="' + esc(item.id) + '">User</button>' : "") +
-          (item.password ? '<button type="button" class="btn-sm btn-pale" data-copy-pw="' + esc(item.id) + '">Passwort</button>' : "") +
-          '<button type="button" class="btn-sm" data-reveal="' + esc(item.id) + '">' + (revealed ? "Verbergen" : "Anzeigen") + '</button>' +
-          '<button type="button" class="btn-sm" data-edit="' + esc(item.id) + '">Bearbeiten</button>' +
+          (item.totpSecret ? '<button type="button" class="totp-box" aria-label="Einmalcode kopieren" data-totp-secret="' + esc(item.totpSecret) + '" title="Einmalcode kopieren">··· ···</button>' : "") +
+          (item.username ? '<button type="button" class="btn-sm" data-copy-user="' + esc(item.id) + '">Benutzername kopieren</button>' : "") +
+          (item.password ? '<button type="button" class="btn-sm btn-pale" data-copy-pw="' + esc(item.id) + '">Passwort kopieren</button>' : "") +
+          (item.password||item.notes?'<button type="button" class="btn-sm" data-reveal="' + esc(item.id) + '" aria-pressed="'+revealed+'">' +
+            [item.password?"Passwort":"",item.notes?"Notizen":""].filter(Boolean).join(" und ")+(revealed?" verbergen":" anzeigen")+'</button>':"") +
+          '<button type="button" class="btn-sm" data-edit="' + esc(item.id) + '">Eintrag bearbeiten</button>' +
         '</div></div>';
       }).join("");
 
+      box.querySelectorAll(".entry-card").forEach((row,index)=>{
+        row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-label",(b.getAttribute("aria-label")||b.textContent)+" · Eintrag "+(index+1)))
+      });
       box.querySelectorAll("[data-totp-secret]").forEach(el => el.onclick = () => { if (el.dataset.totpCode) copySecret(el.dataset.totpCode, "TOTP-Code"); });
       box.querySelectorAll("[data-copy-user]").forEach(b => b.onclick = () => { const it = state.items.find(x => x.id === b.dataset.copyUser); if (it) copySecret(it.username, "Benutzername"); });
       box.querySelectorAll("[data-copy-pw]").forEach(b => b.onclick = () => { const it = state.items.find(x => x.id === b.dataset.copyPw); if (it) copySecret(it.password, "Passwort"); });
-      box.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => { const id = b.dataset.reveal; if (state.revealedIds.has(id)) state.revealedIds.delete(id); else state.revealedIds.add(id); renderVault(); });
+      box.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => { const id = b.dataset.reveal; if (state.revealedIds.has(id)) state.revealedIds.delete(id); else state.revealedIds.add(id); renderVault();Array.from(box.querySelectorAll("[data-reveal]")).find(x=>x.dataset.reveal===id)?.focus(); });
       box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEntryModal(b.dataset.edit));
       onSecondTick();
     }
@@ -1130,7 +1137,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     function renderPqcView() {
       if (state.pqcKeyPair) {
         document.getElementById("pqcKeyMeta").innerHTML =
-          'Fingerabdruck (SHA3-256): <strong class="mono">' + esc(state.pqcKeyPair.fingerprint) + '</strong> · ML-KEM-768 Public Key: 1184 Bytes · ECDH P-256: 65 Bytes · Erstellt: ' + new Date(state.pqcKeyPair.createdAt).toLocaleString("de-DE");
+          'Fingerabdruck (SHA3-256): <strong class="mono">' + esc(state.pqcKeyPair.fingerprint) + '</strong> · Öffentlicher ML-KEM-768-Schlüssel · 1184 Bytes · ECDH P-256: 65 Bytes · Erstellt: ' + new Date(state.pqcKeyPair.createdAt).toLocaleString("de-DE");
         document.getElementById("myPqcPubOut").textContent = JSON.stringify(state.pqcKeyPair.pub, null, 2);
       } else {
         document.getElementById("pqcKeyMeta").textContent = "Kein aktives Hybrid-PQC-Schlüsselpaar im Tresor.";
@@ -1186,7 +1193,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       const box = document.getElementById("auditList");
       box.innerHTML = findings.length ? findings.map(f =>
         '<div class="entry-card"><div><strong>' + esc(f.title) + '</strong> <span class="badge ' + f.sev + '">' + (f.sev === "err" ? "Hoch" : "Hinweis") + '</span><div style="font-size:13px;color:var(--sub)">' + esc(f.msg) + '</div></div>' +
-        '<button type="button" class="btn-sm btn-pale" data-fix="' + esc(f.id) + '">Jetzt beheben</button></div>'
+        '<button type="button" class="btn-sm btn-pale" data-fix="' + esc(f.id) + '">Eintrag bearbeiten</button></div>'
       ).join("") : '<div class="notice ok">Ausgezeichnet! Keine offensichtlichen Passwort-Risiken gefunden.</div>';
       box.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => openEntryModal(b.dataset.fix));
     }
@@ -1245,7 +1252,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     };
     document.getElementById("btnCopyMyPub").onclick = async () => {
       if (!state.pqcKeyPair) { showToast("Bitte zuerst ein Schlüsselpaar erzeugen"); return; }
-      try { await navigator.clipboard.writeText(JSON.stringify(state.pqcKeyPair.pub, null, 2)); showToast("Hybrid Public Key kopiert"); } catch {}
+      try { await navigator.clipboard.writeText(JSON.stringify(state.pqcKeyPair.pub, null, 2)); showToast("Öffentlichen Schlüssel kopiert"); } catch {showToast("Kopieren nicht möglich. Öffentlichen Schlüssel im Textfeld auswählen.")}
     };
     document.getElementById("btnExportMyPub").onclick = () => {
       if (!state.pqcKeyPair) { showToast("Bitte zuerst ein Schlüsselpaar erzeugen"); return; }
@@ -1278,7 +1285,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     document.getElementById("btnCopyPqcPkg").onclick = async () => {
       const v = document.getElementById("pqcCipherOut").value;
       if (!v) return;
-      try { await navigator.clipboard.writeText(v); showToast("PQC-Paket kopiert"); } catch {}
+      try { await navigator.clipboard.writeText(v); showToast("PQC-Paket kopiert"); } catch {showToast("Kopieren nicht möglich. Paket im Textfeld auswählen.")}
     };
     document.getElementById("btnDlPqcPkg").onclick = () => {
       const v = document.getElementById("pqcCipherOut").value;
@@ -1300,7 +1307,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
         if (plaintext.kind === "vault-backup" && Array.isArray(plaintext.items)) {
           checkItems(plaintext.items);state.lastDecryptedItems = plaintext.items;
           document.getElementById("btnPqcMergeDecrypted").hidden = false;
-          document.getElementById("pqcDecryptedOut").textContent = "Tresor-Backup erfolgreich entschlüsselt (" + plaintext.items.length + " Einträge):\n" + JSON.stringify(plaintext.items.map(x => ({ title: x.title, category: x.category, username: x.username })), null, 2);
+          document.getElementById("pqcDecryptedOut").textContent = "Eintragspaket erfolgreich entschlüsselt (" + plaintext.items.length + " Einträge):\n" + JSON.stringify(plaintext.items.map(x => ({ title: x.title, category: x.category, username: x.username })), null, 2);
         } else {
           state.lastDecryptedItems = null;
           document.getElementById("btnPqcMergeDecrypted").hidden = true;
@@ -1398,6 +1405,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     };
     document.getElementById("btnDelEntry").onclick = async () => {
       const id = document.getElementById("enId").value;
+      if(!state.items.some(entry=>entry.id===id)||!confirm("Den gerade geöffneten Eintrag endgültig aus diesem Tresor löschen?"))return;
       state.items = state.items.filter(x => x.id !== id);
       if(!await saveEncrypted())return;
       document.getElementById("entryDialog").close();
@@ -1462,7 +1470,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
           if(!await saveEncrypted())return;
           document.getElementById("backupDialog").close();
           renderVault();
-          showToast("Merge abgeschlossen: " + added + " neue Einträge");
+          showToast("Zusammengeführt · " + added + " neue Einträge");
         }
       } catch { showToast("Entschlüsselung fehlgeschlagen — falsches Passwort oder ungültige Datei"); }
     }
