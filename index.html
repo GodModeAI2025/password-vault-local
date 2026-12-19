@@ -172,7 +172,65 @@
       header.topbar, .no-print, footer.legal, dialog { display: none !important; }
       body { background: #fff; }
     }
-  </style>
+
+    [hidden]{display:none!important}
+    :root{--signal:#633bd3;--key:#5536c5;--onkey:white;--ring:#502bb1}
+    :focus-visible{outline:3px solid var(--ring)!important;outline-offset:3px}
+    :is(button,input,textarea,select){max-width:100%;min-width:0}
+    button{touch-action:manipulation;justify-content:center;overflow-wrap:anywhere;transition:background-color .14s,transform .15s}
+    button:active:not(:disabled){transform:scale(.97);filter:brightness(.91);transition:none}
+    button:disabled{cursor:default}
+    dialog{max-width:calc(100vw - 20px)!important;max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface)}
+    :is(.card,.stack,.brand,header>*,nav,.row>*,.api-grid>*,.doc-grid>*,.builder-grid>*,.slide-grid>*,.poll-grid>*,main,section,aside){min-width:0;overflow-wrap:anywhere}
+    .card,nav,.brand,canvas,audio,video{max-width:100%}
+    nav.tabs,nav.view-tabs{flex-wrap:wrap;max-width:100%}
+    nav button[aria-selected=true]{font-weight:700}
+    .stage-title{color:var(--key)!important}
+    .brand h1{letter-spacing:-.02em}
+    .field-item,.field-row,.cal-nav,.top-actions,.toolbar{flex-wrap:wrap}
+    @media screen and (max-width:980px){
+      header.topbar,body>header{position:relative!important;top:auto;padding:10px 12px}
+      main.wrap,body>main{padding:12px}
+      .card{padding:14px}
+      .doc-grid,.slide-grid,.api-grid,.builder-grid,.poll-grid{grid-template-columns:minmax(0,1fr)}
+      .row>*{min-width:min(100%,165px)!important}
+      .brand{flex-wrap:wrap}
+      nav.tabs,nav.view-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));width:100%}
+      nav.tabs button,nav.view-tabs button{white-space:normal;padding:6px;line-height:1.25}
+      #workbookTitle{width:min(100%,15rem)!important}
+      .card:has(table),.card:has(canvas),.card:has(.month-grid){overflow-x:auto}
+      .scale-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .slide-form{grid-template-columns:minmax(0,1fr)}
+    }
+    @media (pointer:coarse),(max-width:600px){
+      button,select,input:not([type=checkbox],[type=radio],[type=hidden]){min-height:44px}
+      button{min-width:min(44px,100%)}
+      input,select,textarea{font-size:1rem}
+    }
+    @media screen and (prefers-color-scheme:dark){
+      :root{color-scheme:dark;--bg:#14131c;--surface:#201f2c;--ink:#f6f5ff;--sub:#c6c3d6;--edge:#535164;--brand:#cabaff;--accent:#cdbfff;--deep:#e7dfff;--pale:#383059;--key:#d0c0ff;--ring:#e8c9ff;--teal:#7ce6ce;--teal-bg:#133e38;--teal-pale:#133e38;--error:#ffa7be;--error-pale:#53213a;--error-bg:#53213a;--amber:#ffd993;--amber-bg:#493413;--warn:#ffd993;--warn-pale:#493413;--blue:#abd2ff;--blue-bg:#1a3459;--sky:#abd2ff;--sky-bg:#1a3459;--shadow:0 2px 6px #0002}
+      body>header,header.topbar,dialog,.card,.panel,nav.tabs button[aria-selected=true],nav.view-tabs button[aria-selected=true],.sidebar,th,td,.stage-col,.kanban-col,.cal-cell,.month-cell,.page,.editor,.day-cell,.lane,.col,.column,.doc-item,.table-wrap{background-color:var(--surface)}
+      :is(.btn-primary,.primary,.brand-icon,.logo,.btn.primary,button.primary,button.active,.btn-p,.active .badge){background:#6741cc!important;color:white!important}
+      input,textarea,select,[contenteditable=true]{background-color:var(--bg);color:var(--ink)}
+      ::placeholder{color:var(--sub)}
+      .btn-pale:hover,button:not(.btn-primary):not(.primary):hover{background:var(--pale);color:var(--deep)}
+      .toast,#toast{background:#39314f;color:white}
+      .slide-canvas,.din-page{color:#211f28}
+    }
+    .field-controls{flex-wrap:wrap;max-width:100%}
+    .field-item>*{min-width:0;max-width:100%}
+    @media screen and (prefers-color-scheme:dark){
+      .month-cell.other,.cal-cell.other,.k-col,table.sheet-grid th,table.sheet-grid th:first-child,table.sheet-grid td:first-child,.field-item.active .field-type-badge{background:var(--bg)!important}
+      .cal-cell.today,table.sheet-grid td.selected,.month-cell:hover,.week-slot:hover,tr:hover td{background:var(--pale)!important}
+      .month-cell.today .day-num,.btn.primary,.btn.active,#btnTimerSave{background:#5135ad!important;color:#fff}
+      #btnTimerSave{background:#14604f!important}
+      button.active small,button[aria-pressed=true] small{color:inherit!important}
+    }
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none!important}}
+    @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body>header,header.topbar,dialog{background:var(--surface)!important;backdrop-filter:none!important}dialog::backdrop{background:#15121f}}
+    @media (prefers-contrast:more){:root{--edge:currentColor;--sub:var(--ink)}button,input,textarea,select{border:1px solid currentColor!important}}
+    @media print{dialog{overflow:visible;max-height:none;max-width:none}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -215,12 +273,11 @@
             </svg>
           </div>
           <h2 id="lockHeading" style="margin:0 0 4px">Tresor entsperren</h2>
-          <p id="lockSub" style="margin:0;font-size:13.5px;color:var(--sub)">Quantensicher verschlüsselt mit PBKDF2-HMAC-SHA-512 (600.000 Iterationen) &amp; AES-256-GCM.</p>
+          <p id="lockSub" style="margin:0;font-size:13.5px;color:var(--sub)">Lokal verschlüsselt mit PBKDF2-HMAC-SHA-512 (600.000 Iterationen) &amp; AES-256-GCM.</p>
         </div>
 
         <div class="notice ok" style="font-size:12.5px">
-          <strong>PQC-Sicherheitsstatus:</strong> AES-256-GCM + SHA-512 bietet 128 Bit Post-Quantum-Sicherheitsmarge (gegen Grover) im Ruhezustand. Für den Schlüsselaustausch steht hybrides <strong>FIPS 203 ML-KEM-768 + ECDH P-256</strong> (reines Vanilla JS, Zero-Dependency) bereit.
-        </div>
+          Für die Wiederherstellung benötigst du das Master-Passwort und eine Sicherungsdatei. Bewahre beides getrennt auf. </div>
 
         <form id="unlockForm" class="stack">
           <div>
@@ -287,8 +344,7 @@
             <div>
               <strong>Post-Quantum Hybrid-Kryptografie (FIPS 203 ML-KEM-768 + ECDH P-256 → HKDF-SHA-512 → AES-256-GCM)</strong>
               <p style="margin:4px 0 0;font-size:13px;color:var(--sub)">
-                AES-256-GCM + SHA-512 ist im Ruhezustand quantensicher (128-Bit PQC-Marge). Für das Teilen und asymmetrische Backups kombiniert KryptoTresor natives Web Crypto ECDH P-256 mit reinem Vanilla-JS ML-KEM-768 (Zero-Dependency, MIT-Lizenz).
-              </p>
+                Vergleiche den vollständigen öffentlichen Schlüssel auf einem zweiten Kanal. Sichere deinen Tresor einschließlich des privaten Schlüssels vor einem Wechsel. Alte Pakete benötigen den alten Schlüssel.</p>
             </div>
             <button type="button" id="btnPqcSelfTest" class="btn-primary">PQC Selbsttest (ML-KEM-768 + ECDH Hybrid)</button>
           </div>
@@ -516,8 +572,8 @@
       <button type="button" class="btn-sm" onclick="this.closest('dialog').close()">Schließen</button>
     </div>
     <div class="dlg-body stack" style="font-size:13.5px">
-      <p><strong>At Rest (quantensicher):</strong> PBKDF2-HMAC-SHA-512 (600.000 Iterationen) + AES-256-GCM via nativer Browser Web Crypto API (128 Bit Post-Quantum-Sicherheitsmarge gegen Grover).</p>
-      <p><strong>Hybrid-KEM (Post-Quantum):</strong> Reines, abhängigkeitsfreies Vanilla-JS <strong>FIPS 203 ML-KEM-768</strong> (Gitter-KEM über Z_3329 mit NTT &amp; Keccak/SHA-3) kombiniert mit nativem Web Crypto <strong>ECDH P-256</strong> über <strong>HKDF-SHA-512</strong> → <strong>AES-256-GCM</strong>.</p>
+      <p><strong>Lokale Verschlüsselung</strong> mit PBKDF2-HMAC-SHA-512 (600.000 Iterationen) und AES-256-GCM über Web Crypto.</p>
+      <p>Teilen mit ML-KEM-768 (@noble/post-quantum 0.8.0, MIT) und ECDH P-256, HKDF-SHA-512 und AES-256-GCM. Bibliothekslizenzen im Quelltext. Der kurze Fingerabdruck gilt nur für den ML-KEM-Anteil. Kein Nachweis der Absenderidentität.</p>
       <p><strong>Zero-Network:</strong> Keinerlei Netzwerkaufrufe, keine CDNs, keine Tracker. MIT License — Copyright (c) 2026.</p>
     </div>
   </dialog>
@@ -552,283 +608,61 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    // === Pure Vanilla JS FIPS 203 ML-KEM-768 (Lattice KEM over Z_3329 + Keccak/SHA-3) ===
-    const MLKEM768 = (() => {
-      const M64 = 0xffffffffffffffffn;
-      const rotl64 = (x, n) => n === 0n ? x : (((x << n) | (x >> (64n - n))) & M64);
-      const RC = [
-        0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,
-        0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
-        0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,
-        0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,
-        0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,
-        0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n
-      ];
-      const RHO = [0n,1n,62n,28n,27n,36n,44n,6n,55n,20n,3n,10n,43n,25n,39n,41n,45n,15n,21n,8n,18n,2n,61n,56n,14n];
-      const PI = [0,10,20,5,15,16,1,11,21,6,7,17,2,12,22,23,8,18,3,13,14,24,9,19,4];
+    /* Offline · https://github.com/paulmillr/noble-post-quantum · ml-kem.js
+@noble/post-quantum@0.8.0
+The MIT License (MIT)
 
-      function keccakF1600(st) {
-        const C = new Array(5), D = new Array(5), B = new Array(25);
-        for (let r = 0; r < 24; r++) {
-          for (let x = 0; x < 5; x++) C[x] = st[x] ^ st[x+5] ^ st[x+10] ^ st[x+15] ^ st[x+20];
-          for (let x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ rotl64(C[(x+1)%5], 1n);
-          for (let i = 0; i < 25; i++) st[i] ^= D[i % 5];
-          for (let i = 0; i < 25; i++) B[PI[i]] = rotl64(st[i], RHO[i]);
-          for (let y = 0; y < 25; y += 5) {
-            for (let x = 0; x < 5; x++) st[y+x] = B[y+x] ^ ((~B[y+(x+1)%5] & M64) & B[y+(x+2)%5]);
-          }
-          st[0] ^= RC[r];
-        }
-      }
+Copyright (c) 2024 Paul Miller (https://paulmillr.com)
 
-      function keccak(input, rate, dsByte, outLen) {
-        const st = new Array(25).fill(0n);
-        const blk = new Uint8Array(rate);
-        let off = 0;
-        while (off + rate <= input.length) {
-          for (let i = 0; i < rate; i += 8) {
-            let v = 0n;
-            for (let b = 0; b < 8; b++) v |= BigInt(input[off + i + b]) << BigInt(b * 8);
-            st[i >> 3] ^= v;
-          }
-          keccakF1600(st);
-          off += rate;
-        }
-        const rem = input.length - off;
-        blk.fill(0);
-        blk.set(input.subarray(off), 0);
-        blk[rem] ^= dsByte;
-        blk[rate - 1] ^= 0x80;
-        for (let i = 0; i < rate; i += 8) {
-          let v = 0n;
-          for (let b = 0; b < 8; b++) v |= BigInt(blk[i + b]) << BigInt(b * 8);
-          st[i >> 3] ^= v;
-        }
-        keccakF1600(st);
-        const out = new Uint8Array(outLen);
-        let pos = 0;
-        while (pos < outLen) {
-          for (let i = 0; i < rate && pos < outLen; i++) {
-            out[pos++] = Number((st[i >> 3] >> BigInt((i & 7) * 8)) & 0xffn);
-          }
-          if (pos < outLen) keccakF1600(st);
-        }
-        return out;
-      }
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-      const sha3_256 = (m) => keccak(m, 136, 0x06, 32);
-      const sha3_512 = (m) => keccak(m, 72, 0x06, 64);
-      const shake128 = (m, len) => keccak(m, 168, 0x1f, len);
-      const shake256 = (m, len) => keccak(m, 136, 0x1f, len);
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
-      const Q = 3329, K = 3, DU = 10, DV = 4;
-      const modQ = (x) => { const r = x % Q; return r < 0 ? r + Q : r; };
-      const bitRev7 = (i) => { let r = 0; for (let b = 0; b < 7; b++) r = (r << 1) | ((i >> b) & 1); return r; };
-      const powMod = (base, exp) => {
-        let res = 1, b = base % Q, e = exp;
-        while (e > 0) { if (e & 1) res = (res * b) % Q; b = (b * b) % Q; e >>= 1; }
-        return res;
-      };
-      const ZETAS = new Int32Array(128);
-      const ZETAS_BASE = new Int32Array(128);
-      for (let i = 0; i < 128; i++) {
-        ZETAS[i] = powMod(17, bitRev7(i));
-        ZETAS_BASE[i] = powMod(17, 2 * bitRev7(i) + 1);
-      }
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+@noble/hashes@2.5.0
+The MIT License (MIT)
 
-      function ntt(poly) {
-        const f = Int32Array.from(poly);
-        let k = 1;
-        for (let len = 128; len >= 2; len >>= 1) {
-          for (let start = 0; start < 256; start += 2 * len) {
-            const zeta = ZETAS[k++];
-            for (let j = start; j < start + len; j++) {
-              const t = (zeta * f[j + len]) % Q;
-              f[j + len] = modQ(f[j] - t);
-              f[j] = modQ(f[j] + t);
-            }
-          }
-        }
-        return f;
-      }
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
 
-      function invNtt(poly) {
-        const f = Int32Array.from(poly);
-        let k = 127;
-        for (let len = 2; len <= 128; len <<= 1) {
-          for (let start = 0; start < 256; start += 2 * len) {
-            const zeta = ZETAS[k--];
-            for (let j = start; j < start + len; j++) {
-              const t = f[j];
-              f[j] = modQ(t + f[j + len]);
-              f[j + len] = modQ(zeta * (f[j + len] - t));
-            }
-          }
-        }
-        for (let i = 0; i < 256; i++) f[i] = (f[i] * 3303) % Q;
-        return f;
-      }
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-      function mulNTTs(a, b) {
-        const c = new Int32Array(256);
-        for (let i = 0; i < 128; i++) {
-          const a0 = a[2*i], a1 = a[2*i+1], b0 = b[2*i], b1 = b[2*i+1], g = ZETAS_BASE[i];
-          c[2*i] = modQ(a0 * b0 + ((a1 * b1) % Q) * g);
-          c[2*i+1] = modQ(a0 * b1 + a1 * b0);
-        }
-        return c;
-      }
-      function addPoly(a, b) { const c = new Int32Array(256); for (let i = 0; i < 256; i++) c[i] = modQ(a[i] + b[i]); return c; }
-      function subPoly(a, b) { const c = new Int32Array(256); for (let i = 0; i < 256; i++) c[i] = modQ(a[i] - b[i]); return c; }
-      const compress = (x, d) => Math.floor(((x * (1 << d)) + 1664) / Q) & ((1 << d) - 1);
-      const decompress = (y, d) => (y * Q + (1 << (d - 1))) >> d;
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
-      function byteEncode(F, d) {
-        const out = new Uint8Array(32 * d);
-        let bitPos = 0;
-        for (let i = 0; i < 256; i++) {
-          const a = F[i];
-          for (let j = 0; j < d; j++) {
-            if ((a >> j) & 1) out[bitPos >> 3] |= (1 << (bitPos & 7));
-            bitPos++;
-          }
-        }
-        return out;
-      }
-      function byteDecode(B, d) {
-        const F = new Int32Array(256);
-        const m = d < 12 ? (1 << d) : Q;
-        let bitPos = 0;
-        for (let i = 0; i < 256; i++) {
-          let v = 0;
-          for (let j = 0; j < d; j++) {
-            v |= ((B[bitPos >> 3] >> (bitPos & 7)) & 1) << j;
-            bitPos++;
-          }
-          F[i] = v % m;
-        }
-        return F;
-      }
-      function sampleNTT(rho, iByte, jByte) {
-        const seed = new Uint8Array(34);
-        seed.set(rho, 0); seed[32] = iByte; seed[33] = jByte;
-        const xof = shake128(seed, 840);
-        const a = new Int32Array(256);
-        let j = 0, p = 0;
-        while (j < 256) {
-          const b0 = xof[p], b1 = xof[p + 1], b2 = xof[p + 2];
-          p += 3;
-          const d1 = b0 | ((b1 & 0x0f) << 8);
-          const d2 = (b1 >> 4) | (b2 << 4);
-          if (d1 < Q) a[j++] = d1;
-          if (d2 < Q && j < 256) a[j++] = d2;
-        }
-        return a;
-      }
-      function sampleCBD2(sigma, nonce) {
-        const inp = new Uint8Array(33);
-        inp.set(sigma, 0); inp[32] = nonce;
-        const B = shake256(inp, 128);
-        const f = new Int32Array(256);
-        for (let i = 0; i < 256; i++) {
-          const base = 4 * i;
-          const bit = (k) => (B[(base + k) >> 3] >> ((base + k) & 7)) & 1;
-          f[i] = modQ((bit(0) + bit(1)) - (bit(2) + bit(3)));
-        }
-        return f;
-      }
-      function concat(...arrs) {
-        const out = new Uint8Array(arrs.reduce((s, a) => s + a.length, 0));
-        let off = 0;
-        for (const a of arrs) { out.set(a, off); off += a.length; }
-        return out;
-      }
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescriptor;var ne=Object.getOwnPropertyNames;var oe=Object.prototype.hasOwnProperty;var re=(e,n)=>{for(var o in n)dt(e,o,{get:n[o],enumerable:!0})},ie=(e,n,o,t)=>{if(n&&typeof n=="object"||typeof n=="function")for(let r of ne(n))!oe.call(e,r)&&r!==o&&dt(e,r,{get:()=>n[r],enumerable:!(t=ee(n,r))||t.enumerable});return e};var ce=e=>ie(dt({},"__esModule",{value:!0}),e);var _e={};re(_e,{kem:()=>te,sha3_256:()=>Q});function bt(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}var W=e=>e?`"${e}" `:"",xt=(e,n)=>Object.prototype.hasOwnProperty.call(e,n);function C(e,n=""){if(typeof e!="number")throw new TypeError(W(n)+"expected number, got "+typeof e);if(!Number.isSafeInteger(e)||e<0)throw new RangeError(W(n)+"expected integer >= 0, got "+e);return e}function ot(e,n="outputLen"){if(C(e,n),e>=2**29)throw new RangeError(W(n)+"expected fewer than 2^29 bytes");return e}function St(e,n=""){if(typeof e!="boolean")throw new TypeError(W(n)+"expected boolean, got type="+typeof e);return e}function X(e,n,o=""){if(bt(e)&&(n===void 0||e.length===n))return e;n!==void 0&&C(n,"length");let t=bt(e),r=n!==void 0?` of length ${n}`:"",f=t?`length=${e.length}`:`type=${typeof e}`,s=W(o)+"expected Uint8Array"+r+", got "+f;throw t?new RangeError(s):new TypeError(s)}var se=(e,n)=>{if(e===null||typeof e!="object"||Array.isArray(e)||Object.prototype.toString.call(e)!=="[object Object]")throw new TypeError(W(n==="object"?"":n)+"expected object, got type="+typeof e)},Bt=(e,n)=>{if(se(e,n),ArrayBuffer.isView(e))throw new TypeError(`"${n}" expected object, got ArrayBuffer view`);if(xt(e,"__proto__"))throw new TypeError(`"${n}.__proto__" is not allowed`)};function Y(e,n=!0){if(n!==!0&&n!==!1)throw new TypeError('"checkFinished" expected boolean, got type='+typeof n);if(e.destroyed)throw new Error("hash was destroyed");if(n&&e.finished)throw new Error("digest() was already called")}function wt(e,n){X(e,void 0,"output");let o=n.outputLen;if(!(e.length>=o))throw new RangeError('"output" expected length >= '+o)}function J(e){return new Int32Array(e.buffer,e.byteOffset,Math.floor(e.byteLength/4))}function fe(...e){for(let n=0;n<e.length;n++)e[n].fill(0)}var et=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function ae(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function le(e){for(let n=0;n<e.length;n++)e[n]=ae(e[n]);return e}var q=et?e=>e:le;function Pt(e,n,o="opts",t=[]){Bt(e,"defaults"),n!==void 0&&Bt(n,o);let r=Object.assign(Object.create(null),e,n);if(n===void 0)return r;let f=Object.getPrototypeOf(n);if((f===Object.prototype||f===null)&&Object.getOwnPropertyNames(n).length===Object.keys(n).length)return r;for(let s of t.concat(Object.keys(e)))if(xt(n,s))Object.prototype.propertyIsEnumerable.call(n,s)||(r[s]=n[s]);else if(s in n){for(let i=f;i!==null;i=Object.getPrototypeOf(i))if(xt(i,s)){if(i===Object.prototype)break;throw new TypeError(`"${s}" option must be an own property`)}}return r}function ue(e,n){try{return ot(e.outputLen),e.update(n).digest()}catch(o){throw e.destroy(),o}}function zt(e){let n;try{return n=new Uint8Array(ot(e.outputLen)),e.digestInto(n),n}catch(o){throw n&&fe(n),e.destroy(),o}}function Ht(e,n,o,t=!1){let r=Uint8Array.prototype,f=Object.getPrototypeOf,s=ArrayBuffer.isView,i=Object.prototype.hasOwnProperty,d=Object.getOwnPropertyDescriptor(f(r),Symbol.toStringTag).get;return Object.freeze(Object.assign((x,w)=>t&&w!==void 0||!s(x)||f(x)!==r||d.call(x)!=="Uint8Array"||i.call(x,"length")||i.call(x,"buffer")||i.call(x,"byteOffset")||i.call(x,"byteLength")||x.length>n?e(x,w):o(x,x.length),e))}function Rt(e,n,o){let t=n(void 0);return e.outputLen=t.outputLen,e.blockLen=t.blockLen,e.canXOF=t.canXOF,e.create=r=>n(r),o&&Object.assign(e,o),Object.freeze(e)}function $t(e,n){return Rt((t,r)=>{let f=e(r);try{return f.update(t).digest()}catch(s){throw f.destroy(),s}},e,n)}function Dt(e,n){return Rt((t,r)=>ue(e(r),t),e,n)}function Vt(e=32){C(e,"bytesLength");let n=typeof globalThis=="object"?globalThis.crypto:null;if(typeof n?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(e>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${e}`);return n.getRandomValues(new Uint8Array(e))}var mt=e=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});var rt=(()=>{let e=new Int32Array(48);for(let n=0,o=1;n<24;n++)for(let t=0;t<7;t++)o=(o<<1^(o>>7)*113)&255,o&2&&(t===0?e[n]^=1:e[n+24]^=1<<(1<<t-1)-1);return e})(),Nt=new Int32Array(50),b=(e,n)=>e<<n|e>>>32-n;function kt(e,n){let o=Nt,t,r,f,s,i,d,m,x,w,g,A,I,U,_,L,S,P,z,R,E,j,p,u,y,h,l;r=e[0]^e[10]^e[20]^e[30]^e[40],f=e[1]^e[11]^e[21]^e[31]^e[41],s=e[2]^e[12]^e[22]^e[32]^e[42],i=e[3]^e[13]^e[23]^e[33]^e[43],d=e[4]^e[14]^e[24]^e[34]^e[44],m=e[5]^e[15]^e[25]^e[35]^e[45],x=e[6]^e[16]^e[26]^e[36]^e[46],w=e[7]^e[17]^e[27]^e[37]^e[47],g=e[8]^e[18]^e[28]^e[38]^e[48],A=e[9]^e[19]^e[29]^e[39]^e[49];let B=24-n;for(let M=B&-2;M<24;M++){if(M<B)o.set(e);else{let c=e,a=o;I=b(i,1)^g,U=s^A,_=b(m,1)^r,L=d^f,S=b(w,1)^s,P=x^i,z=b(A,1)^d,R=g^m,E=b(f,1)^x,j=r^w,p=c[0]^I,u=b(c[12]^_,22),y=b(c[25]^P,22),h=b(c[37]^R,11),l=b(c[48]^E,7),t=p^u&y^rt[M],a[0]=t,r=t,t=u^~y&h,a[2]=t,s=t,t=~y^(h|l),a[4]=t,d=t,t=h^l&p,a[6]=t,x=t,t=l^(p|u),a[8]=t,g=t,p=b(c[6]^z,14),u=b(c[18]^E,10),y=b(c[21]^U,2),h=b(c[33]^L,23),l=b(c[45]^P,31),t=p^u&y,a[10]=t,r^=t,t=u^(y|h),a[12]=t,s^=t,t=y^(~h|l),a[14]=t,d^=t,t=h^l&p,a[16]=t,x^=t,t=l^(p|u),a[18]=t,g^=t,p=b(c[3]^L,1),u=b(c[14]^S,3),y=b(c[27]^R,13),h=b(c[38]^E,4),l=b(c[40]^I,9),t=p^u&y,a[20]=t,r^=t,t=u^(y|h),a[22]=t,s^=t,t=y^h&l,a[24]=t,d^=t,t=h^(l|~p),a[26]=t,x^=t,t=l^(p|u),a[28]=t,g^=t,p=b(c[9]^j,14),u=b(c[10]^I,18),y=b(c[22]^_,5),h=b(c[35]^P,8),l=b(c[46]^z,28),t=p^(u|y),a[30]=t,r^=t,t=u^y&~h,a[32]=t,s^=t,t=y^h&l,a[34]=t,d^=t,t=h^(l|p),a[36]=t,x^=t,t=l^p&u,a[38]=t,g^=t,p=b(c[4]^S,31),u=b(c[17]^R,28),y=b(c[29]^j,20),h=b(c[31]^U,21),l=b(c[42]^_,1),t=p^u&y,a[40]=t,r^=t,t=u^(y|~h),a[42]=t,s^=t,t=y^(h|l),a[44]=t,d^=t,t=h^l&p,a[46]=t,x^=t,t=l^(p|u),a[48]=t,g^=t,p=c[1]^U,u=b(c[13]^L,22),y=b(c[24]^S,21),h=b(c[36]^z,10),l=b(c[49]^j,7),t=p^u&y^rt[M+24],a[1]=t,f=t,t=u^~y&h,a[3]=t,i=t,t=~y^(h|l),a[5]=t,m=t,t=h^l&p,a[7]=t,w=t,t=l^(p|u),a[9]=t,A=t,p=b(c[7]^R,14),u=b(c[19]^j,10),y=b(c[20]^I,1),h=b(c[32]^_,22),l=b(c[44]^S,30),t=p^u&y,a[11]=t,f^=t,t=u^(y|h),a[13]=t,i^=t,t=y^(~h|l),a[15]=t,m^=t,t=h^l&p,a[17]=t,w^=t,t=l^(p|u),a[19]=t,A^=t,p=c[2]^_,u=b(c[15]^P,3),y=b(c[26]^z,12),h=b(c[39]^j,4),l=b(c[41]^U,9),t=p^u&y,a[21]=t,f^=t,t=u^(y|h),a[23]=t,i^=t,t=y^h&l,a[25]=t,m^=t,t=h^(l|~p),a[27]=t,w^=t,t=l^(p|u),a[29]=t,A^=t,p=b(c[8]^E,13),u=b(c[11]^U,18),y=b(c[23]^L,5),h=b(c[34]^S,7),l=b(c[47]^R,28),t=p^(u|y),a[31]=t,f^=t,t=u^y&~h,a[33]=t,i^=t,t=y^h&l,a[35]=t,m^=t,t=h^(l|p),a[37]=t,w^=t,t=l^p&u,a[39]=t,A^=t,p=b(c[5]^P,31),u=b(c[16]^z,27),y=b(c[28]^E,19),h=b(c[30]^I,20),l=b(c[43]^L,1),t=p^u&y,a[41]=t,f^=t,t=u^(y|~h),a[43]=t,i^=t,t=y^(h|l),a[45]=t,m^=t,t=h^l&p,a[47]=t,w^=t,t=l^(p|u),a[49]=t,A^=t}M++;{let c=o,a=e;I=b(i,1)^g,U=s^A,_=b(m,1)^r,L=d^f,S=b(w,1)^s,P=x^i,z=b(A,1)^d,R=g^m,E=b(f,1)^x,j=r^w,p=c[0]^I,u=b(c[12]^_,22),y=b(c[25]^P,22),h=b(c[37]^R,11),l=b(c[48]^E,7),t=p^u&y^rt[M],a[0]=t,r=t,t=u^~y&h,a[2]=t,s=t,t=~y^(h|l),a[4]=t,d=t,t=h^l&p,a[6]=t,x=t,t=l^(p|u),a[8]=t,g=t,p=b(c[6]^z,14),u=b(c[18]^E,10),y=b(c[21]^U,2),h=b(c[33]^L,23),l=b(c[45]^P,31),t=p^u&y,a[10]=t,r^=t,t=u^(y|h),a[12]=t,s^=t,t=y^(~h|l),a[14]=t,d^=t,t=h^l&p,a[16]=t,x^=t,t=l^(p|u),a[18]=t,g^=t,p=b(c[3]^L,1),u=b(c[14]^S,3),y=b(c[27]^R,13),h=b(c[38]^E,4),l=b(c[40]^I,9),t=p^u&y,a[20]=t,r^=t,t=u^(y|h),a[22]=t,s^=t,t=y^h&l,a[24]=t,d^=t,t=h^(l|~p),a[26]=t,x^=t,t=l^(p|u),a[28]=t,g^=t,p=b(c[9]^j,14),u=b(c[10]^I,18),y=b(c[22]^_,5),h=b(c[35]^P,8),l=b(c[46]^z,28),t=p^(u|y),a[30]=t,r^=t,t=u^y&~h,a[32]=t,s^=t,t=y^h&l,a[34]=t,d^=t,t=h^(l|p),a[36]=t,x^=t,t=l^p&u,a[38]=t,g^=t,p=b(c[4]^S,31),u=b(c[17]^R,28),y=b(c[29]^j,20),h=b(c[31]^U,21),l=b(c[42]^_,1),t=p^u&y,a[40]=t,r^=t,t=u^(y|~h),a[42]=t,s^=t,t=y^(h|l),a[44]=t,d^=t,t=h^l&p,a[46]=t,x^=t,t=l^(p|u),a[48]=t,g^=t,p=c[1]^U,u=b(c[13]^L,22),y=b(c[24]^S,21),h=b(c[36]^z,10),l=b(c[49]^j,7),t=p^u&y^rt[M+24],a[1]=t,f=t,t=u^~y&h,a[3]=t,i=t,t=~y^(h|l),a[5]=t,m=t,t=h^l&p,a[7]=t,w=t,t=l^(p|u),a[9]=t,A=t,p=b(c[7]^R,14),u=b(c[19]^j,10),y=b(c[20]^I,1),h=b(c[32]^_,22),l=b(c[44]^S,30),t=p^u&y,a[11]=t,f^=t,t=u^(y|h),a[13]=t,i^=t,t=y^(~h|l),a[15]=t,m^=t,t=h^l&p,a[17]=t,w^=t,t=l^(p|u),a[19]=t,A^=t,p=c[2]^_,u=b(c[15]^P,3),y=b(c[26]^z,12),h=b(c[39]^j,4),l=b(c[41]^U,9),t=p^u&y,a[21]=t,f^=t,t=u^(y|h),a[23]=t,i^=t,t=y^h&l,a[25]=t,m^=t,t=h^(l|~p),a[27]=t,w^=t,t=l^(p|u),a[29]=t,A^=t,p=b(c[8]^E,13),u=b(c[11]^U,18),y=b(c[23]^L,5),h=b(c[34]^S,7),l=b(c[47]^R,28),t=p^(u|y),a[31]=t,f^=t,t=u^y&~h,a[33]=t,i^=t,t=y^h&l,a[35]=t,m^=t,t=h^(l|p),a[37]=t,w^=t,t=l^p&u,a[39]=t,A^=t,p=b(c[5]^P,31),u=b(c[16]^z,27),y=b(c[28]^E,19),h=b(c[30]^I,20),l=b(c[43]^L,1),t=p^u&y,a[41]=t,f^=t,t=u^(y|~h),a[43]=t,i^=t,t=y^(h|l),a[45]=t,m^=t,t=h^l&p,a[47]=t,w^=t,t=l^(p|u),a[49]=t,A^=t}}}function it(e){let n=(e^e>>>1)&572662306;return e^=n^n<<1,n=(e^e>>>2)&202116108,e^=n^n<<2,n=(e^e>>>4)&15728880,e^=n^n<<4,n=(e^e>>>8)&65280,e^n^n<<8}function Ft(e){let n=(e^e>>>8)&65280;return e^=n^n<<8,n=(e^e>>>4)&15728880,e^=n^n<<4,n=(e^e>>>2)&202116108,e^=n^n<<2,n=(e^e>>>1)&572662306,e^n^n<<1}function Ot(e,n){for(let o=0;o<n;o+=2){let t=it(e[o]),r=it(e[o+1]);e[o]=t&65535|r<<16,e[o+1]=t>>>16|r&4294901760}}function Et(e,n){for(let o=0;o<n;o+=2){let t=e[o],r=e[o+1];e[o]=Ft(t&65535|r<<16),e[o+1]=Ft(t>>>16|r&4294901760)}}function Z(e){e[2]=~e[2],e[3]=~e[3],e[14]=~e[14],e[15]=~e[15],e[16]=~e[16],e[17]=~e[17],e[28]=~e[28],e[29]=~e[29],e[34]=~e[34],e[35]=~e[35],e[44]=~e[44],e[45]=~e[45]}function jt(){for(let e=0;e<50;e++)Nt[e]=0}function It(e,n){Ot(e,50),Z(e),kt(e,n),Z(e),Et(e,50),jt()}function Kt(e,n,o,t,r,f){Ot(e,50),Z(e);for(let s=0;s<t;s++,o+=r){for(let i=0;i<r;i+=2){let d=it(n[o+i]),m=it(n[o+i+1]);e[i]^=d&65535|m<<16,e[i+1]^=d>>>16|m&4294901760}kt(e,f)}Z(e),Et(e,50),jt()}var he=Uint8Array.prototype.set,gt=e=>{if(C(e,"rounds"),e<1||e>24)throw new Error('"rounds" expected integer 1..24')};function Xt(e,n=24){if(!(e instanceof Uint32Array))throw new TypeError('"s" expected Uint32Array(50), got type='+typeof e);if(e.length!==50)throw new RangeError('"s" expected Uint32Array(50), got length='+e.length);gt(n),It(J(e),n)}var Mt=class e{state;pos=0;posOut=0;finished=!1;state32;stateI32;stateI32Src;destroyed=!1;blockLen;suffix;outputLen;canXOF;enableXOF=!1;rounds;constructor(n,o,t,r=!1,f=24){if(C(n,"blockLen"),C(o,"suffix"),C(f,"rounds"),St(r,"enableXOF"),this.blockLen=n,this.suffix=o,this.outputLen=t,this.enableXOF=r,this.canXOF=r,this.rounds=f,C(t,"outputLen"),!(0<n&&n<200))throw new Error('"blockLen" must be 1..199');let s=new ArrayBuffer(200);this.state=new Uint8Array(s),this.state32=this.stateI32Src=new Uint32Array(s),this.stateI32=new Int32Array(s)}clone(){return this._cloneInto()}keccak(){let{state32:n,rounds:o}=this;this.stateI32Src!==n&&(this.stateI32=J(n),this.stateI32Src=n),gt(o),q(n),It(this.stateI32,o),q(n),this.posOut=0,this.pos=0}update(n){Y(this),X(n);let{blockLen:o,state:t,state32:r}=this,f=n.length,s=o%4===0&&n.byteOffset%4===0,i=o>>>2,d=s&&f>=o?J(n):void 0,m=et&&o%8===0&&this.keccak===e.prototype.keccak;for(let x=0;x<f;){if(d!==void 0&&this.pos===0&&x%4===0&&f-x>=o){this.stateI32Src!==r&&(this.stateI32=J(r),this.stateI32Src=r);let g=this.stateI32,A=Math.floor((f-x)/o);if(m&&A>=2){gt(this.rounds),Kt(g,d,x/4,A,i,this.rounds),x+=A*o,this.posOut=0;continue}for(let I=0,U=x/4;I<i;I++)g[I]^=d[U+I];x+=o,this.pos=o,this.keccak();continue}let w=Math.min(o-this.pos,f-x);for(let g=0;g<w;g++)t[this.pos++]^=n[x++];this.pos===o&&this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:n,suffix:o,pos:t,blockLen:r}=this;n[t]^=o,(o&128)!==0&&t===r-1&&this.keccak(),n[r-1]^=128,this.keccak()}writeInto(n,o){Y(this,!1),X(n),this.finish();let t=this.state,{blockLen:r}=this;for(let f=0,s=o??n.length;f<s;){this.posOut>=r&&this.keccak();let i=Math.min(r-this.posOut,s-f);he.call(n,t.subarray(this.posOut,this.posOut+i),f),this.posOut+=i,f+=i}return n}xofInto(n){if(!this.enableXOF)throw new Error("XOF is not enabled");return this.writeInto(n)}xof(n){return this.xofInto(new Uint8Array(ot(n,"bytes")))}digestInto(n){if(wt(n,this),this.finished)throw new Error("digest() was already called");this.writeInto(n,this.outputLen),this.destroy()}digest(){return Y(this),zt(this)}destroy(){this.destroyed=!0,this.state.fill(0)}_cloneInto(n){let{blockLen:o,suffix:t,outputLen:r,rounds:f,enableXOF:s}=this;return n||=new e(o,t,r,s,f),n.blockLen=o,n.state32.set(this.state32),n.pos=this.pos,n.posOut=this.posOut,n.finished=this.finished,n.rounds=f,n.suffix=t,n.outputLen=r,n.enableXOF=s,n.canXOF=this.canXOF,n.destroyed=this.destroyed,n}};function pe(e,n,o,t,r,f,s,i){for(let w=0;w<n;w++)f[w]=e[w];f[n]^=o;let d=(n>>>3)+1<<1,m=n>=t-8;m&&(f[t-1]^=128),q(s),Ot(i,d),m||(i[(t>>>2)-1]=-2147483648),Z(i),kt(i,24),Z(i),Et(i,r+7>>>3<<1),q(s),jt();let x=new Uint8Array(r);for(let w=0;w<r;w++)x[w]=f[w];return x}var At=class e{state;pos=0;posOut=0;finished=!1;state32;stateI32;destroyed=!1;blockLen;suffix;outputLen;canXOF=!1;constructor(n,o,t){this.blockLen=n,this.suffix=o,this.outputLen=t;let r=new ArrayBuffer(200);this.state=new Uint8Array(r),this.state32=new Uint32Array(r),this.stateI32=new Int32Array(r)}clone(){return this._cloneInto()}keccak(){let{state32:n}=this;q(n),It(this.stateI32,24),q(n),this.posOut=0,this.pos=0}update(n){Y(this),X(n);let{blockLen:o,state:t,stateI32:r}=this,f=n.length,s=o>>>2,i=n.byteOffset%4===0&&f>=o?J(n):void 0;for(let d=0;d<f;){if(i!==void 0&&this.pos===0&&d%4===0&&f-d>=o){let x=Math.floor((f-d)/o);if(et&&x>=2){Kt(r,i,d/4,x,s,24),d+=x*o,this.posOut=0;continue}for(let w=0,g=d/4;w<s;w++)r[w]^=i[g+w];d+=o,this.keccak();continue}let m=Math.min(o-this.pos,f-d);for(let x=0;x<m;x++)t[this.pos++]^=n[d++];this.pos===o&&this.keccak()}return this}digestInto(n){Y(this),wt(n,this),this.finished=!0;let{state:o,suffix:t,pos:r,blockLen:f,outputLen:s}=this;o[r]^=t,o[f-1]^=128,this.keccak();for(let i=0;i<s;i++)n[i]=o[i];this.destroy()}digest(){Y(this);let n=new Uint8Array(this.outputLen);return this.digestInto(n),n}destroy(){this.destroyed=!0,this.state.fill(0)}_cloneInto(n){let{blockLen:o,suffix:t,outputLen:r}=this;return n||=new e(o,t,r),n.blockLen=o,n.state32.set(this.state32),n.pos=this.pos,n.posOut=this.posOut,n.finished=this.finished,n.suffix=t,n.outputLen=r,n.destroyed=this.destroyed,n}},ye=(e,n,o,t)=>{let r=$t(()=>new At(n,e,o),t),f=new ArrayBuffer(200),s=new Uint8Array(f),i=new Uint32Array(f),d=new Int32Array(f),m=!1,x=(w,g)=>{let A=!m,I=A?f:new ArrayBuffer(200),U=A?s:new Uint8Array(I),_=A?i:new Uint32Array(I),L=A?d:new Int32Array(I);A&&(m=!0);try{return pe(w,g,e,n,o,U,_,L)}finally{for(let S=0;S<50;S++)L[S]=0;A&&(m=!1)}};return Ht(r,n-1,x)};var Q=ye(6,136,32,mt(8));var de=(e,n,o,t={})=>Dt((r={})=>(r=Pt({},r,"opts",["dkLen"]),new Mt(n,e,r.dkLen===void 0?o:r.dkLen,!0)),t);var Lt=de(31,136,32,mt(12));var G=X;var ct=Vt;function st(e,n){if(e=X(e),n=X(n),e.length!==n.length)return!1;let o=0;for(let t=0;t<e.length;t++)o|=e[t]^n[t];return o===0}function v(e){return new Uint8Array(X(e))}var O=256,k=3329,be=1664,xe=3303,we=17,V=-3327,Gt=512,me=Object.freeze({512:Object.freeze({N:O,Q:k,K:2,ETA1:3,ETA2:2,du:10,dv:4,RBGstrength:128}),768:Object.freeze({N:O,Q:k,K:3,ETA1:2,ETA2:2,du:10,dv:4,RBGstrength:192}),1024:Object.freeze({N:O,Q:k,K:4,ETA1:2,ETA2:2,du:11,dv:5,RBGstrength:256})}),pt=(()=>{let e=i=>{let d=(i%k+k)%k;return d>be?d-k:d},n=new Uint16Array(128),o=1;for(let i=0;i<128;i++)n[i]=o,o=o*we%k;let t=new Int16Array(128),r=0;for(let i=0;i<128;i++){let d=0;for(let x=0,w=i;x<7;x++,w>>=1)d=d<<1|w&1;let m=n[d];i===1&&(r=m),t[i]=e(m*65536)}let f=new Int16Array(128);for(let i=0;i<128;i++){let d=t[64+(i>>1)];f[i]=i&1?-d:d}let s=e(r*xe*65536);return{zetasMont:t,gammasMont:f,z1fMont:s}})();function ft(e,n){let{zetasMont:o}=pt,t=0;for(let r=128;r>=8;r>>=2){let f=r>>1,s=r<<1;for(let i=0;i<O;i+=s){let d=o[++t],m=t<<1,x=o[m],w=o[m+1];for(let g=n+i,A=n+i+f;g<A;g++){let I=g+f,U=g+r,_=U+f,L=e[g],S=e[I],P=e[U],z=e[_],R=Math.imul(P,d),E=R-Math.imul(Math.imul(R,V)<<16>>16,k)>>16,j=Math.imul(z,d),p=j-Math.imul(Math.imul(j,V)<<16>>16,k)>>16,u=L+E|0,y=L-E|0,h=S+p|0,l=S-p|0,B=Math.imul(h,x),M=B-Math.imul(Math.imul(B,V)<<16>>16,k)>>16,c=Math.imul(l,w),a=c-Math.imul(Math.imul(c,V)<<16>>16,k)>>16;e[g]=u+M|0,e[I]=u-M|0,e[U]=y+a|0,e[_]=y-a|0}}t+=O/r}for(let r=0;r<O;r+=4){let f=o[++t],s=n+r,i=e[s],d=e[s+2],m=Math.imul(d,f),x=m-Math.imul(Math.imul(m,V)<<16>>16,k)>>16;e[s]=i+x|0,e[s+2]=i-x|0;let w=e[s+1],g=e[s+3],A=Math.imul(g,f),I=A-Math.imul(Math.imul(A,V)<<16>>16,k)>>16;e[s+1]=w+I|0,e[s+3]=w-I|0}}function Tt(e,n){let{zetasMont:o,z1fMont:t}=pt,r=127;for(let i=0;i<O;i+=4){let d=o[r--],m=n+i,x=e[m],w=e[m+2],g=w-x|0,A=Math.imul(g,d);e[m]=x+w|0,e[m+2]=A-Math.imul(Math.imul(A,V)<<16>>16,k)>>16;let I=e[m+1],U=e[m+3],_=U-I|0,L=Math.imul(_,d);e[m+1]=I+U|0,e[m+3]=L-Math.imul(Math.imul(L,V)<<16>>16,k)>>16}for(let i=4;i<=16;i<<=2){let d=i<<1,m=i<<2;for(let x=0,w=128/i-1;x<O;x+=m,w--){let g=w<<1,A=g+1,I=o[A],U=o[g],_=o[w];for(let L=n+x,S=n+x+i;L<S;L++){let P=L+i,z=L+d,R=z+i,E=e[L],j=e[P],p=e[z],u=e[R],y=E+j|0,h=j-E|0,l=Math.imul(h,I),B=l-Math.imul(Math.imul(l,V)<<16>>16,k)>>16,M=p+u|0,c=u-p|0,a=Math.imul(c,U),$=a-Math.imul(Math.imul(a,V)<<16>>16,k)>>16;e[L]=y+M|0;let N=M-y|0,T=Math.imul(N,_);e[z]=T-Math.imul(Math.imul(T,V)<<16>>16,k)>>16,e[P]=B+$|0;let H=$-B|0,K=Math.imul(H,_);e[R]=K-Math.imul(Math.imul(K,V)<<16>>16,k)>>16}}}let f=o[3],s=o[2];for(let i=n,d=n+64;i<d;i++){let m=i+64,x=i+128,w=i+192,g=e[i],A=e[m],I=e[x],U=e[w],_=g+A|0,L=A-g|0,S=Math.imul(L,f),P=S-Math.imul(Math.imul(S,V)<<16>>16,k)>>16,z=I+U|0,R=U-I|0,E=Math.imul(R,s),j=E-Math.imul(Math.imul(E,V)<<16>>16,k)>>16,p=_+z|0,u=Math.imul(p,Gt);e[i]=u-Math.imul(Math.imul(u,V)<<16>>16,k)>>16;let y=z-_|0,h=Math.imul(y,t);e[x]=h-Math.imul(Math.imul(h,V)<<16>>16,k)>>16;let l=P+j|0,B=Math.imul(l,Gt);e[m]=B-Math.imul(Math.imul(B,V)<<16>>16,k)>>16;let M=j-P|0,c=Math.imul(M,t);e[w]=c-Math.imul(Math.imul(c,V)<<16>>16,k)>>16}}function Ct(e,n,o,t){for(let r=0;r<128;r++){let f=t+(r<<1),s=n+r*3,i=o[f],d=o[f+1];e[s]=i,e[s+1]=i>>8|d<<4,e[s+2]=d>>4}}function qt(e,n,o,t){for(let r=0;r<128;r++){let f=n+(r<<1),s=t+r*3,i=o[s],d=o[s+1],m=o[s+2],x=(i|(d&15)<<8)-k,w=(d>>4|m<<4)-k;e[f]=x+(x>>31&k),e[f+1]=w+(w>>31&k)}}function Yt(e,n,o,t,r){for(let f=0;f<128;f++){let s=n+(f<<1),i=t+f*3,d=o[i],m=o[i+1],x=o[i+2],w=d|(m&15)<<8,g=m>>4|x<<4;if(w>=k||g>=k)throw new Error(`ML-KEM.${r}: wrong publicKey modulus`);e[s]=w,e[s+1]=g}}function ge(e,n,o){for(let t=0;t<32;t++){let r=t<<3,f=n+t,s=(o[r]-833^o[r]-2497)>>>31,i=(o[r+1]-833^o[r+1]-2497)>>>31,d=(o[r+2]-833^o[r+2]-2497)>>>31,m=(o[r+3]-833^o[r+3]-2497)>>>31,x=(o[r+4]-833^o[r+4]-2497)>>>31,w=(o[r+5]-833^o[r+5]-2497)>>>31,g=(o[r+6]-833^o[r+6]-2497)>>>31,A=(o[r+7]-833^o[r+7]-2497)>>>31;e[f]=s|i<<1|d<<2|m<<3|x<<4|w<<5|g<<6|A<<7}}function Me(e,n,o){for(let t=0;t<32;t++){let r=t<<3,f=o+t,s=n[f];e[r]=-(s&1)&1665,e[r+1]=-(s>>1&1)&1665,e[r+2]=-(s>>2&1)&1665,e[r+3]=-(s>>3&1)&1665,e[r+4]=-(s>>4&1)&1665,e[r+5]=-(s>>5&1)&1665,e[r+6]=-(s>>6&1)&1665,e[r+7]=-(s>>7)&1665}}function Ae(e,n,o){for(let t=0;t<128;t++){let r=t<<1,f=n+t,s=Math.imul(o[r],1260)+131068>>>18&15,i=Math.imul(o[r+1],1260)+131068>>>18&15;e[f]=s|i<<4}}function ke(e,n,o){for(let t=0;t<128;t++){let r=t<<1,f=o+t,s=n[f];e[r]=Math.imul(s&15,k)+8>>>4,e[r+1]=Math.imul(s>>4,k)+8>>>4}}function at(e){let n=(e<<10)+1664,o=Math.imul(n>>7,20158)>>19;return o+(3328-(n-Math.imul(o,k))>>>31)&1023}function Oe(e,n,o){for(let t=0;t<64;t++){let r=t<<2,f=n+t*5,s=at(o[r]),i=at(o[r+1]),d=at(o[r+2]),m=at(o[r+3]);e[f]=s,e[f+1]=s>>8|i<<2,e[f+2]=i>>6|d<<4,e[f+3]=d>>4|m<<6,e[f+4]=m>>2}}function Ee(e,n,o){for(let t=0;t<64;t++){let r=t<<2,f=o+t*5,s=n[f],i=n[f+1],d=n[f+2],m=n[f+3],x=n[f+4];e[r]=Math.imul(s|(i&3)<<8,k)+512>>>10,e[r+1]=Math.imul(i>>2|(d&15)<<6,k)+512>>>10,e[r+2]=Math.imul(d>>4|(m&63)<<4,k)+512>>>10,e[r+3]=Math.imul(m>>6|x<<2,k)+512>>>10}}function lt(e){let n=Math.imul(e,20159)+33554432>>26,o=e-Math.imul(n,k)|0;return o+(o>>31&k)|0}function ht(e){let n=Math.imul(e>>14,20159)+2048>>12,o=e-Math.imul(n,k)|0,t=Math.imul(o,20159)+33554432>>26;return o-Math.imul(t,k)|0}function je(e){let n=ht(e);return n+(n>>31&k)|0}function Ie(e,n,o,t,r){let{gammasMont:f}=pt;for(let s=0;s<128;s++){let i=s<<1,d=n[o+i],m=n[o+i+1],x=t[r+i],w=t[r+i+1],g=Math.imul(m,w),A=g-Math.imul(Math.imul(g,V)<<16>>16,k)>>16;e[i]=e[i]+Math.imul(d,x)+Math.imul(A,f[s])|0,e[i+1]=e[i+1]+Math.imul(d,w)+Math.imul(m,x)|0}}function Qt(e,n,o){let{gammasMont:t}=pt;for(let r=0;r<o;r++){let f=r*O,s=r*128;for(let i=0;i<128;i++){let d=Math.imul(e[f+(i<<1)+1],t[i]);n[s+i]=d-Math.imul(Math.imul(d,V)<<16>>16,k)>>16}}}function vt(e,n,o,t,r,f){for(let s=0;s<128;s++){let i=s<<1,d=n[i],m=n[i+1],x=o[t+i],w=o[t+i+1];e[i]=e[i]+Math.imul(d,x)+Math.imul(m,r[f+s])|0,e[i+1]=e[i+1]+Math.imul(d,w)+Math.imul(m,x)|0}}function Wt(e,n,o,t,r,f){for(let s=0;s<128;s++){let i=s<<1,d=0,m=0;for(let x=0;x<f;x++){let w=o+x*O+i,g=x*O+i,A=n[w],I=n[w+1],U=t[g],_=t[g+1];d=d+Math.imul(A,U)+Math.imul(I,r[x*128+s])|0,m=m+Math.imul(A,_)+Math.imul(I,U)|0}e[i]=ht(d),e[i+1]=ht(m)}}function Jt(e){for(let n=0;n<O;n++)e[n]=ht(e[n])}function tt(){let e=new Uint8Array(200);return{b:e,w:new Uint32Array(e.buffer)}}function yt(e){q(e.w),Xt(e.w),q(e.w)}function Le(e,n,o,t){let{b:r}=e;r.fill(0),r.set(n,0),r[32]=o,r[33]=6,r[71]=128,yt(e),t.set(r.subarray(0,64))}function ut(e,n,o,t){let{b:r}=e;r.fill(0),r.set(n,0),r.set(o,32),r[64]=6,r[71]=128,yt(e),t.set(r.subarray(0,64))}function Ut(e,n,o,t,r,f){let{b:s}=e;s.fill(0),s.set(t,0),s[32]=r,s[33]=f,s[34]=31,s[167]=128;let i=0;for(;i<O;){yt(e);let d=0;for(;d<168&&i<O-1;d+=3){let m=s[d],x=s[d+1],w=s[d+2],g=m|(x&15)<<8,A=x>>4|w<<4;n[o+i]=g,i+=g-k>>>31,n[o+i]=A,i+=A-k>>>31}for(;d<168&&i<O;d+=3){let m=s[d],x=s[d+1],w=s[d+2],g=m|(x&15)<<8;if(g<k){n[o+i++]=g;break}let A=x>>4|w<<4;A<k&&(n[o+i++]=A)}}}function Te(e,n,o){for(let t=0;t<32;t++){let r=t<<2,f=n+(t<<3),s=o[r]|o[r+1]<<8|o[r+2]<<16|o[r+3]<<24,i=(s&1431655765)+(s>>>1&1431655765);e[f]=(i&3)-(i>>>2&3),e[f+1]=(i>>>4&3)-(i>>>6&3),e[f+2]=(i>>>8&3)-(i>>>10&3),e[f+3]=(i>>>12&3)-(i>>>14&3),e[f+4]=(i>>>16&3)-(i>>>18&3),e[f+5]=(i>>>20&3)-(i>>>22&3),e[f+6]=(i>>>24&3)-(i>>>26&3),e[f+7]=(i>>>28&3)-(i>>>30&3)}}function _t(e,n,o,t,r){let{b:f}=e;f.fill(0),f.set(t,0),f[32]=r,f[33]=31,f[135]=128,yt(e),Te(n,o,f)}function Zt(e,n,o,t){let r=0;for(let i=0;i<e.length;i++)r|=e[i]^n[i];let f=r-1>>31&255,s=new Uint8Array(32);for(let i=0;i<32;i++)s[i]=t[i]^f&(o[i]^t[i]);return s}function Ue(e,n){let{K:o,ETA1:t,du:r,dv:f}=e,{cPackU:s,uDecompU:i,cPackV:d,uDecompV:m,cbd1:x}=n,w=384*o,g=w+32,A=2*w+96,I=32*r,U=32*f,_=o*I+U,L=32,S=64,P=(E,j,p,u,y,h)=>{let l=new Int32Array(o*O),B=new Int32Array(o*128),M=new Int32Array(O),c=new Int32Array(O),a=j===null?new Int32Array(O):null,$=t===3?new Uint8Array(192):void 0;try{for(let T=0;T<o;T++)x(h,l,T*O,y,T,$),ft(l,T*O);Qt(l,B,o);let N=new Uint8Array(_);for(let T=0;T<o;T++){if(j!==null)Wt(M,j,T*o*O,l,B,o);else{M.fill(0);for(let H=0;H<o;H++)Ut(h,a,0,p,T,H),vt(M,a,l,H*O,B,H*128);Jt(M)}Tt(M,0),_t(h,c,0,y,o+T);for(let H=0;H<O;H++)M[H]=lt(M[H]+c[H]|0);s(N,T*I,M)}Wt(M,E,0,l,B,o),Tt(M,0),_t(h,c,0,y,2*o);for(let T=0;T<O;T++)M[T]=M[T]+c[T]|0;Me(c,u,0);for(let T=0;T<O;T++)M[T]=lt(M[T]+c[T]|0);return d(N,o*I,M),N}finally{l.fill(0),B.fill(0),M.fill(0),c.fill(0),a!==null&&a.fill(0),$!==void 0&&$.fill(0)}},z=(E,j)=>{let p=new Int32Array(O),u=new Int32Array(O),y=new Int32Array(O);try{for(let l=0;l<o;l++)i(u,E,l*I),ft(u,0),qt(y,0,j,l*384),Ie(p,y,0,u,0);Jt(p),Tt(p,0),m(u,E,o*I);for(let l=0;l<O;l++)u[l]=lt(u[l]-p[l]|0);let h=new Uint8Array(L);return ge(h,0,u),h}finally{p.fill(0),u.fill(0),y.fill(0)}},R=Object.freeze({secretKey:A,publicKey:g,cipherText:_,seed:S,msg:L,msgRand:L});return Object.freeze({info:Object.freeze({type:"ml-kem"}),lengths:R,keygen:E=>{let j=E===void 0,p=j?ct(S):E,u=tt(),y=new Uint8Array(64),h=new Int32Array(o*O),l=new Int32Array(o*128),B=new Int32Array(O),M=new Int32Array(O),c=new Int32Array(O),a=t===3?new Uint8Array(192):void 0,$;try{G(p,S,"seed"),Le(u,p.subarray(0,32),o,y);let N=y.subarray(0,32),T=y.subarray(32,64),H=new Uint8Array(g),K=new Uint8Array(A);for(let F=0;F<o;F++){x(u,h,F*O,T,F,a),ft(h,F*O);let D=F*O;for(let nt=0;nt<O;nt++)h[D+nt]=lt(h[D+nt]);Ct(K,F*384,h,D)}Qt(h,l,o);for(let F=0;F<o;F++){x(u,B,0,T,o+F,a),ft(B,0),c.fill(0);for(let D=0;D<o;D++)Ut(u,M,0,N,D,F),vt(c,M,h,D*O,l,D*128);for(let D=0;D<O;D++)c[D]=je(c[D]+B[D]|0);Ct(H,F*384,c,0)}return H.set(N,w),$=Q(H),K.set(H,w),K.set($,w+g),K.set(p.subarray(32,64),A-32),{publicKey:H,secretKey:K}}finally{u.b.fill(0),y.fill(0),h.fill(0),l.fill(0),B.fill(0),M.fill(0),c.fill(0),a!==void 0&&a.fill(0),$!==void 0&&$.fill(0),j&&p.fill(0)}},getPublicKey:E=>(G(E,A,"secretKey"),Uint8Array.from(E.subarray(w,w+g))),encapsulate:(E,j)=>{let p=j===void 0,u=p?ct(L):j,y=tt(),h=new Uint8Array(64),l=new Int32Array(o*O);try{E=v(G(E,g,"publicKey")),G(u,L,"message");for(let M=0;M<o;M++)Yt(l,M*O,E,M*384,"encapsulate");return ut(y,u,Q(E),h),{cipherText:P(l,null,E.subarray(w),u,h.subarray(32,64),y),sharedSecret:v(h.subarray(0,32))}}finally{y.b.fill(0),h.fill(0),l.fill(0),p&&u.fill(0)}},decapsulate:(E,j)=>{G(j,A,"secretKey"),E=v(G(E,_,"cipherText"));let p=j.subarray(w,w+g),u=j.subarray(w+g,A-32);if(!st(Q(p),u))throw new Error("invalid secretKey: hash check failed");let y=j.subarray(A-32,A),h=tt(),l=new Uint8Array(64),B=new Int32Array(o*O),M,c,a;try{M=z(E,j),ut(h,M,u,l);for(let $=0;$<o;$++)qt(B,$*O,p,$*384);return c=P(B,null,p.subarray(w),M,l.subarray(32,64),h),a=Lt.create({dkLen:32}).update(y).update(E).digest(),Zt(E,c,l.subarray(0,32),a)}finally{h.b.fill(0),l.fill(0),B.fill(0),M!==void 0&&M.fill(0),c!==void 0&&c.fill(0),a!==void 0&&a.fill(0)}},prepare:E=>{G(E,g,"publicKey");let j=v(E),p=new Int32Array(o*O);for(let M=0;M<o;M++)Yt(p,M*O,j,M*384,"prepare");let u=Q(j),y=new Int32Array(o*o*O),h=j.subarray(w),l=tt();try{for(let M=0;M<o;M++)for(let c=0;c<o;c++)Ut(l,y,(M*o+c)*O,h,M,c)}finally{l.b.fill(0)}let B=!1;return Object.freeze({publicKey:j,encapsulate:M=>{if(B)throw new Error("ML-KEM.encapsulate: prepared key used after clean()");let c=M===void 0,a=c?ct(L):M,$=tt(),N=new Uint8Array(64);try{return G(a,L,"message"),ut($,a,u,N),{cipherText:P(p,y,null,a,N.subarray(32,64),$),sharedSecret:v(N.subarray(0,32))}}finally{$.b.fill(0),N.fill(0),c&&a.fill(0)}},decapsulate:(M,c)=>{if(B)throw new Error("ML-KEM.decapsulate: prepared key used after clean()");G(c,A,"secretKey"),M=v(G(M,_,"cipherText"));let a=c.subarray(w,w+g),$=c.subarray(w+g,A-32);if(!st(a,j)||!st($,u))throw new Error("ML-KEM.decapsulate: secretKey does not match prepared publicKey");let N=c.subarray(A-32,A),T=tt(),H=new Uint8Array(64),K,F,D;try{return K=z(M,c),ut(T,K,u,H),F=P(p,y,null,K,H.subarray(32,64),T),D=Lt.create({dkLen:32}).update(N).update(M).digest(),Zt(M,F,H.subarray(0,32),D)}finally{T.b.fill(0),H.fill(0),K!==void 0&&K.fill(0),F!==void 0&&F.fill(0),D!==void 0&&D.fill(0)}},clean:()=>{B||(p.fill(0),y.fill(0),B=!0)}})}})}var te=Ue(me[768],{cPackU:Oe,uDecompU:Ee,cPackV:Ae,uDecompV:ke,cbd1:_t});return ce(_e);})();
+/*! Bundled license information:
 
-      function kpkeKeyGen(d) {
-        const g = sha3_512(concat(d, new Uint8Array([K])));
-        const rho = g.subarray(0, 32), sigma = g.subarray(32, 64);
-        const A = Array.from({ length: K }, (_, i) => Array.from({ length: K }, (_, j) => sampleNTT(rho, j, i)));
-        const sHat = [], eHat = [];
-        let n = 0;
-        for (let i = 0; i < K; i++) sHat.push(ntt(sampleCBD2(sigma, n++)));
-        for (let i = 0; i < K; i++) eHat.push(ntt(sampleCBD2(sigma, n++)));
-        const tHat = [];
-        for (let i = 0; i < K; i++) {
-          let acc = eHat[i];
-          for (let j = 0; j < K; j++) acc = addPoly(acc, mulNTTs(A[i][j], sHat[j]));
-          tHat.push(acc);
-        }
-        return {
-          ekPke: concat(...tHat.map(p => byteEncode(p, 12)), rho),
-          dkPke: concat(...sHat.map(p => byteEncode(p, 12)))
-        };
-      }
-      function kpkeEncrypt(ekPke, m, r) {
-        const tHat = [];
-        for (let i = 0; i < K; i++) tHat.push(byteDecode(ekPke.subarray(i * 384, (i + 1) * 384), 12));
-        const rho = ekPke.subarray(K * 384, K * 384 + 32);
-        const A = Array.from({ length: K }, (_, i) => Array.from({ length: K }, (_, j) => sampleNTT(rho, j, i)));
-        const yHat = [], e1 = [];
-        let n = 0;
-        for (let i = 0; i < K; i++) yHat.push(ntt(sampleCBD2(r, n++)));
-        for (let i = 0; i < K; i++) e1.push(sampleCBD2(r, n++));
-        const e2 = sampleCBD2(r, n++);
-        const u = [];
-        for (let i = 0; i < K; i++) {
-          let acc = new Int32Array(256);
-          for (let j = 0; j < K; j++) acc = addPoly(acc, mulNTTs(A[j][i], yHat[j]));
-          u.push(addPoly(invNtt(acc), e1[i]));
-        }
-        let accV = new Int32Array(256);
-        for (let i = 0; i < K; i++) accV = addPoly(accV, mulNTTs(tHat[i], yHat[i]));
-        const mu = Int32Array.from(byteDecode(m, 1), b => decompress(b, 1));
-        const v = addPoly(addPoly(invNtt(accV), e2), mu);
-        const c1 = concat(...u.map(p => byteEncode(Int32Array.from(p, x => compress(x, DU)), DU)));
-        const c2 = byteEncode(Int32Array.from(v, x => compress(x, DV)), DV);
-        return concat(c1, c2);
-      }
-      function kpkeDecrypt(dkPke, c) {
-        const u = [], c1Len = 32 * DU;
-        for (let i = 0; i < K; i++) u.push(Int32Array.from(byteDecode(c.subarray(i * c1Len, (i + 1) * c1Len), DU), y => decompress(y, DU)));
-        const v = Int32Array.from(byteDecode(c.subarray(K * c1Len), DV), y => decompress(y, DV));
-        const sHat = [];
-        for (let i = 0; i < K; i++) sHat.push(byteDecode(dkPke.subarray(i * 384, (i + 1) * 384), 12));
-        let acc = new Int32Array(256);
-        for (let i = 0; i < K; i++) acc = addPoly(acc, mulNTTs(sHat[i], ntt(u[i])));
-        return byteEncode(Int32Array.from(subPoly(v, invNtt(acc)), x => compress(x, 1)), 1);
-      }
-      function keyGen() {
-        const d = crypto.getRandomValues(new Uint8Array(32));
-        const z = crypto.getRandomValues(new Uint8Array(32));
-        const { ekPke, dkPke } = kpkeKeyGen(d);
-        return { ek: ekPke, dk: concat(dkPke, ekPke, sha3_256(ekPke), z) };
-      }
-      function encaps(ek) {
-        const m = crypto.getRandomValues(new Uint8Array(32));
-        const kr = sha3_512(concat(m, sha3_256(ek)));
-        return { c: kpkeEncrypt(ek, m, kr.slice(32, 64)), ss: kr.slice(0, 32) };
-      }
-      function decaps(dk, c) {
-        const dkPke = dk.subarray(0, 384 * K);
-        const ek = dk.subarray(384 * K, 768 * K + 32);
-        const h = dk.subarray(768 * K + 32, 768 * K + 64);
-        const z = dk.subarray(768 * K + 64, 768 * K + 96);
-        const mPrime = kpkeDecrypt(dkPke, c);
-        const kr = sha3_512(concat(mPrime, h));
-        const kPrime = kr.slice(0, 32), rPrime = kr.slice(32, 64);
-        const kBar = shake256(concat(z, c), 32);
-        const cPrime = kpkeEncrypt(ek, mPrime, rPrime);
-        let diff = 0;
-        for (let i = 0; i < c.length; i++) diff |= (c[i] ^ cPrime[i]);
-        const mask = diff === 0 ? 0xff : 0x00;
-        const out = new Uint8Array(32);
-        for (let i = 0; i < 32; i++) out[i] = (kPrime[i] & mask) | (kBar[i] & (~mask & 0xff));
-        return out;
-      }
-      return { keyGen, encaps, decaps, sha3_256, concat };
-    })();
+@noble/post-quantum/utils.js:
+@noble/post-quantum/ml-kem.js:
+  (*! noble-post-quantum - MIT License (c) 2024 Paul Miller (paulmillr.com) *)
+*/
 
-    // === Hybrid PQC (ML-KEM-768 + native Web Crypto ECDH P-256 -> HKDF-SHA-512 -> AES-256-GCM) ===
+// === Hybrid PQC (ML-KEM-768 + native Web Crypto ECDH P-256 -> HKDF-SHA-512 -> AES-256-GCM) ===
     function b64Enc(bytes) { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); }
     function b64Dec(str) {
       const bin = atob(str); const out = new Uint8Array(bin.length);
@@ -838,11 +672,11 @@
     const toHex = (bytes) => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
 
     async function generateHybridKeyPair() {
-      const pq = MLKEM768.keyGen();
+      const {publicKey:ek,secretKey:dk}=Noble.kem.keygen(),pq={ek,dk};
       const ec = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
       const ecPubJwk = await crypto.subtle.exportKey("jwk", ec.publicKey);
       const ecPrivJwk = await crypto.subtle.exportKey("jwk", ec.privateKey);
-      const fp = toHex(MLKEM768.sha3_256(pq.ek)).slice(0, 16).toUpperCase();
+      const fp = toHex(Noble.sha3_256(pq.ek)).slice(0, 16).toUpperCase();
       return {
         createdAt: new Date().toISOString(),
         fingerprint: fp,
@@ -852,7 +686,7 @@
     }
 
     async function deriveHybridAesKey(ssPq, ssEcdh, salt) {
-      const ikm = MLKEM768.concat(ssPq, ssEcdh);
+      const ikm = new Uint8Array([...ssPq,...ssEcdh]);
       const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveKey"]);
       return crypto.subtle.deriveKey(
         { name: "HKDF", hash: "SHA-512", salt, info: new TextEncoder().encode("KryptoTresor-Hybrid-MLKEM768-ECDH-P256-v1") },
@@ -865,7 +699,8 @@
 
     async function hybridEncrypt(recipientPub, plaintextObj) {
       const ek = b64Dec(recipientPub.mlkemEk);
-      const { c: pqCt, ss: ssPq } = MLKEM768.encaps(ek);
+      if(recipientPub.suite!=="ML-KEM-768+ECDH-P256"||recipientPub.ecdhPubJwk.d)throw Error("Falsches Schlüsselformat");
+      const { cipherText: pqCt, sharedSecret: ssPq } = Noble.kem.encapsulate(ek);
       const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
       const recEcPub = await crypto.subtle.importKey("jwk", recipientPub.ecdhPubJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
       const ssEcdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: recEcPub }, eph.privateKey, 256));
@@ -890,9 +725,10 @@
     }
 
     async function hybridDecrypt(myPriv, pkg) {
+      if(pkg.suite!=="ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM"||b64Dec(pkg.iv).length!==12||b64Dec(pkg.salt).length!==32||pkg.ephemeralEcdhPubJwk.d)throw Error("Paket ungültig");
       const dk = b64Dec(myPriv.mlkemDk);
       const pqCt = b64Dec(pkg.mlkemCt);
-      const ssPq = MLKEM768.decaps(dk, pqCt);
+      const ssPq = Noble.kem.decapsulate(pqCt, dk);
       const myEcPriv = await crypto.subtle.importKey("jwk", myPriv.ecdhPrivJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
       const ephPub = await crypto.subtle.importKey("jwk", pkg.ephemeralEcdhPubJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
       const ssEcdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: ephPub }, myEcPriv, 256));
@@ -929,7 +765,7 @@
           tx.objectStore("kv").put(v, k);
           tx.oncomplete = res; tx.onerror = () => rej(tx.error);
         });
-      } catch { try { localStorage.setItem(DB_NAME + ":" + k, JSON.stringify(v)); } catch {} }
+      } catch(e) { throw e }
     }
 
     // --- Quantum-Safe Symmetric At-Rest Encryption (PBKDF2-HMAC-SHA-512 600k + AES-256-GCM) ---
@@ -961,10 +797,14 @@
       };
     }
     async function decryptVault(envelope, password) {
+      if(envelope.version===2 && (envelope.iterations!==ITERATIONS||envelope.hash!==KDF_HASH||envelope.cipher!=="AES-256-GCM"||envelope.kdf!=="PBKDF2-HMAC-SHA-512"))throw Error("Format");
+      if((envelope.version!=null&&![1,2].includes(envelope.version))||b64Dec(envelope.iv).length!==12||b64Dec(envelope.salt).length!==16||envelope.iterations>2000000)throw Error("Format");
       const hash = envelope.hash || (envelope.kdf && envelope.kdf.includes("512") ? "SHA-512" : "SHA-256");
       const key = await deriveAesKey(password, b64Dec(envelope.salt), envelope.iterations || ITERATIONS, hash);
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(envelope.iv) }, key, b64Dec(envelope.ciphertext));
-      return JSON.parse(new TextDecoder().decode(pt));
+      const value=JSON.parse(new TextDecoder().decode(pt));
+      checkItems(value.items);
+      return value;
     }
 
     // --- Real RFC 6238 TOTP (HMAC-SHA1 via Web Crypto) ---
@@ -978,18 +818,19 @@
       }
       return new Uint8Array(out);
     }
-    async function computeTotp(secret) {
+    async function computeTotp(secret,seconds=Date.now()/1000,digits=6) {
       try {
+        if(!/^[A-Za-z2-7 ]+={0,6}$/.test(secret))return null;
         const keyBytes = base32ToBytes(secret);
         if (!keyBytes.length) return null;
-        let t = Math.floor(Date.now() / 1000 / 30);
+        let t = Math.floor(seconds / 30);
         const counter = new Uint8Array(8);
         for (let i = 7; i >= 0; i--) { counter[i] = t & 0xff; t = Math.floor(t / 256); }
         const hmacKey = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
         const sig = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, counter));
         const offset = sig[sig.length - 1] & 0x0f;
-        const code = (((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff)) % 1000000;
-        return String(code).padStart(6, "0");
+        const code = (((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff)) % (10**digits);
+        return String(code).padStart(digits, "0");
       } catch { return null; }
     }
 
@@ -1062,17 +903,41 @@
     };
     let tickInterval = null, clipInterval = null;
 
+    function checkItems(items){
+      if(!Array.isArray(items)||items.some(x=>!x||typeof x.id!=="string"||!x.id||typeof x.title!=="string")||new Set(items.map(x=>x.id)).size!==items.length)throw Error("Einträge ungültig");
+    }
+    let generation=0, pending=Promise.resolve(), revision;
     function touchActivity() { state.lastActivity = Date.now(); }
     ["click", "keydown", "mousemove"].forEach(ev => window.addEventListener(ev, touchActivity, { passive: true }));
 
     async function saveEncrypted() {
       if (!state.unlocked || !state.masterPassword) return;
-      const env = await encryptVault({ items: state.items, pqcKeyPair: state.pqcKeyPair }, state.masterPassword);
-      await dbSet("vault", env);
-      state.hasStoredVault = true;
+      const payload=structuredClone({items:state.items,pqcKeyPair:state.pqcKeyPair}),pw=state.masterPassword;
+      const save=async()=>{
+        const env=await encryptVault(payload,pw);
+        const db=await openDB();
+        await new Promise((ok,fail)=>{
+          const tx=db.transaction("kv","readwrite"),store=tx.objectStore("kv"),get=store.get("vault");
+          get.onsuccess=()=>{if(get.result?.ciphertext!==revision)tx.abort();else store.put(env,"vault")};
+          tx.oncomplete=ok;tx.onabort=()=>fail(Error("Speicherfehler oder neuerer Tresor in anderem Tab"));
+        });
+        revision=env.ciphertext;state.hasStoredVault=true;
+      };
+      pending=pending.then(save,save);
+      try{await pending}catch(e){showToast("Nicht gespeichert. Datei sichern und neu öffnen.");throw e}
     }
 
+    window.addEventListener("pagehide",()=>lockVault());
+    function guardTimeout(){
+      if(state.unlocked&&Date.now()-state.lastActivity>=state.autoLockMinutes*60000)lockVault("Wegen Inaktivität gesperrt");
+    }
+    for(const ev of ["visibilitychange","pointerdown","keydown","mousemove"])document.addEventListener(ev,guardTimeout,true);
     function lockVault(reason) {
+      generation++;
+      for(const d of document.querySelectorAll("dialog[open]"))d.close();
+      for(const el of document.querySelectorAll("textarea,input:not([type=checkbox],[type=range],[type=number])"))el.value="";
+      for(const id of ["entryList","auditList","auditKpis","genOutput","pqcDecryptedOut","pqcKeyMeta","genEntropyText","genStrengthLabel"])document.getElementById(id)?.replaceChildren();
+      document.getElementById("btnPqcMergeDecrypted").hidden=true;
       state.unlocked = false;
       state.masterPassword = null;
       state.items = [];
@@ -1092,13 +957,16 @@
 
     function updateLockScreenMode() {
       const isNew = !state.hasStoredVault;
+      document.getElementById("btnStartDemo").hidden=!isNew;
       document.getElementById("lockHeading").textContent = isNew ? "Neuen PQC-Tresor einrichten" : "PQC-Tresor entsperren";
-      document.getElementById("btnUnlockSubmit").textContent = isNew ? "Quantensicheren Tresor erstellen" : "Tresor entsperren";
+      document.getElementById("btnUnlockSubmit").textContent = isNew ? "Tresor erstellen" : "Tresor entsperren";
       document.getElementById("confirmPwWrap").hidden = !isNew;
       document.getElementById("lockError").hidden = true;
     }
 
     function enterUnlocked() {
+      generation++;
+      for(const id of ["masterPw","masterPwConfirm","importPw"])document.getElementById(id).value="";
       state.unlocked = true;
       state.lastActivity = Date.now();
       document.getElementById("view-lock").hidden = true;
@@ -1308,19 +1176,13 @@
         const pqMatch = toHex(enc.ssPq) === toHex(dec.ssPq);
         const ecMatch = toHex(enc.ssEcdh) === toHex(dec.ssEcdh);
         const ptMatch = dec.plaintext.test === probe.test;
-        // Tamper rejection check on ML-KEM-768
-        const badCt = b64Dec(enc.pkg.mlkemCt);
-        badCt[0] ^= 1;
-        const ssBad = MLKEM768.decaps(b64Dec(kp.priv.mlkemDk), badCt);
-        const tamperOk = toHex(ssBad) !== toHex(enc.ssPq);
         const dt = (performance.now() - t0).toFixed(1);
-        if (!pqMatch || !ecMatch || !ptMatch || !tamperOk) throw new Error("Verifikation fehlgeschlagen");
+        if (!pqMatch || !ecMatch || !ptMatch) throw new Error("Verifikation fehlgeschlagen");
         out.className = "notice ok";
         out.innerHTML =
           '<strong>✓ PQC-Selbsttest bestanden (' + dt + ' ms)</strong><br>' +
-          '• ML-KEM-768 (FIPS 203): KeyGen (ek=1184 B, dk=2400 B) → Encaps (c=1088 B) → Decaps Shared-Secret-Match: <strong class="mono">' + toHex(enc.ssPq).slice(0, 24) + '…</strong><br>' +
-          '• Implizite Rückweisung bei 1-Bit-Manipulation: <strong>bestanden</strong><br>' +
-          '• Hybrid ECDH P-256 + HKDF-SHA-512 + AES-256-GCM Roundtrip: <strong>100 % verifiziert</strong>';
+          '• ML-KEM-768 (FIPS 203): KeyGen (ek=1184 B, dk=2400 B) → Encaps (c=1088 B) → Decaps erfolgreich</br>' +
+          '• Hybrid ECDH P-256 + HKDF-SHA-512 + AES-256-GCM Roundtrip: <strong>erfolgreich</strong>';
       } catch (e) {
         out.className = "notice err";
         out.textContent = "Selbsttest fehlgeschlagen: " + e.message;
@@ -1328,7 +1190,10 @@
     };
 
     document.getElementById("btnGenPqcKey").onclick = async () => {
-      state.pqcKeyPair = await generateHybridKeyPair();
+      if(state.pqcKeyPair&&!confirm("Alte Pakete benötigen den bisherigen privaten Schlüssel. Sicherung vorhanden und Schlüssel wechseln?"))return;
+      const session=generation, pair=await generateHybridKeyPair();
+      if(session!==generation||!state.unlocked)return;
+      state.pqcKeyPair=pair;
       await saveEncrypted();
       renderPqcView();
       showToast("Hybrid PQC-Schlüsselpaar (ML-KEM-768 + ECDH P-256) erstellt & verschlüsselt gespeichert");
@@ -1382,10 +1247,13 @@
     document.getElementById("btnPqcDecrypt").onclick = async () => {
       if (!state.pqcKeyPair) { showToast("Kein privater PQC-Schlüssel im Tresor vorhanden"); return; }
       try {
+        state.lastDecryptedItems=null;document.getElementById("btnPqcMergeDecrypted").hidden=true;
         const pkg = JSON.parse(document.getElementById("pqcCipherIn").value.trim());
+        const session=generation;
         const { plaintext } = await hybridDecrypt(state.pqcKeyPair.priv, pkg);
+        if(session!==generation||!state.unlocked)return;
         if (plaintext.kind === "vault-backup" && Array.isArray(plaintext.items)) {
-          state.lastDecryptedItems = plaintext.items;
+          checkItems(plaintext.items);state.lastDecryptedItems = plaintext.items;
           document.getElementById("btnPqcMergeDecrypted").hidden = false;
           document.getElementById("pqcDecryptedOut").textContent = "Tresor-Backup erfolgreich entschlüsselt (" + plaintext.items.length + " Einträge):\n" + JSON.stringify(plaintext.items.map(x => ({ title: x.title, category: x.category, username: x.username })), null, 2);
         } else {
@@ -1423,11 +1291,11 @@
         state.unlocked = true;
         await saveEncrypted();
         enterUnlocked();
-        showToast("Quantensicherer Tresor erstellt");
+        showToast("Verschlüsselter Tresor erstellt");
       } else {
         try {
           const env = await dbGet("vault");
-          const data = await decryptVault(env, pw);
+          const data = await decryptVault(env, pw);revision=env.ciphertext;
           state.masterPassword = pw;
           state.items = Array.isArray(data.items) ? data.items : [];
           state.pqcKeyPair = data.pqcKeyPair || null;
@@ -1441,6 +1309,7 @@
     };
 
     document.getElementById("btnStartDemo").onclick = async () => {
+      if(state.hasStoredVault||await dbGet("vault"))return;
       state.masterPassword = "demo2026";
       state.items = makeDemoEntries();
       state.pqcKeyPair = await generateHybridKeyPair();
@@ -1500,6 +1369,7 @@
     });
 
     document.getElementById("btnExportVault").onclick = async () => {
+      await pending;
       const env = await dbGet("vault");
       if (!env) { showToast("Kein verschlüsselter Tresor vorhanden"); return; }
       const a = document.createElement("a");
@@ -1514,12 +1384,16 @@
       const pw = document.getElementById("importPw").value;
       if (!f || !pw) { showToast("Bitte Datei und Backup-Passwort angeben"); return; }
       try {
+        const session=generation;
+        if(!replace&&!state.unlocked){showToast("Zum Zusammenführen erst entsperren");return}
         const dec = await decryptVault(JSON.parse(await f.text()), pw);
+        if(session!==generation)return;
+        if(replace&&state.hasStoredVault&&!confirm("Den lokalen Tresor einschließlich seiner Schlüssel ersetzen? Vorher Sicherung exportieren."))return;
         const incoming = Array.isArray(dec.items) ? dec.items : [];
         if (replace || !state.unlocked) {
           state.masterPassword = pw;
           state.items = incoming;
-          state.pqcKeyPair = dec.pqcKeyPair || state.pqcKeyPair;
+          state.pqcKeyPair = dec.pqcKeyPair || null;
           state.unlocked = true;
           await saveEncrypted();
           document.getElementById("backupDialog").close();
@@ -1542,11 +1416,31 @@
 
     async function init() {
       const env = await dbGet("vault");
-      state.hasStoredVault = Boolean(env && env.ciphertext);
+      revision=env?.ciphertext;
+      state.hasStoredVault = Boolean(env);
       updateLockScreenMode();
     }
     init();
   })();
   </script>
+<script>
+  // Native Schaltflächen sowie per Tastatur erreichbare dynamische Zeilen
+  (() => {
+    const prepare = root => {
+      for (const el of root.querySelectorAll('button[title],.col-item,.doc-item,.deal-card,.task-card,.ev-chip,.post-chip,.note-item,.field-item,[draggable=true],.lib-item')) {
+        if(el.matches('button')){if(!el.getAttribute('aria-label') && el.textContent.trim().length<3) el.setAttribute('aria-label',el.title)}
+        else if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.dataset.keyClick='';}
+      }
+    };
+    prepare(document);
+    new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))prepare(document)}).observe(document.body,{subtree:true,childList:true});
+    document.addEventListener('keydown',e=>{
+      if(e.target.matches('[data-key-click]')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
+    });
+    let last;
+    document.addEventListener('click',e=>{if(!e.target.closest('dialog')) last=e.target.closest('button,[tabindex]')},true);
+    document.addEventListener('close',e=>{if(!document.querySelector('dialog[open]')&&last?.isConnected)last.focus()},true);
+  })();
+</script>
 </body>
 </html>

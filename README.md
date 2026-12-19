@@ -1,6 +1,6 @@
-# KryptoTresor PQC — Post-Quantum Zero-Knowledge Passwort- & Geheimnis-Tresor
+# KryptoTresor PQC
 
-Eine vollständig offline laufende **Single-File-HTML-Anwendung** zum quantensicheren Verwalten und Teilen von Zugangsdaten, API-Schlüsseln, sicheren Notizen und TOTP-2FA-Codes — mit **AES-256-GCM + PBKDF2-HMAC-SHA-512 (600.000 Iterationen)** im Ruhezustand sowie hybridem **Post-Quantum-Schlüsselaustausch (`ML-KEM-768` / FIPS 203 + natives `ECDH P-256` → `HKDF-SHA-512` → `AES-256-GCM`)**.
+Die lokale Datei enthält @noble/post-quantum 0.8.0 und @noble/hashes 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Einen öffentlichen Schlüssel vollständig abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
 
 ## In einer Minute ausprobieren
 1. `index.html` direkt im Browser öffnen.
@@ -9,17 +9,17 @@ Eine vollständig offline laufende **Single-File-HTML-Anwendung** zum quantensic
 4. Im Tab **Post-Quantum Teilen & Backup** ein eigenes Hybrid-PQC-Schlüsselpaar (`ML-KEM-768 + ECDH P-256`) erzeugen, den **PQC-Selbsttest** ausführen oder Geheimnisse bzw. ein komplettes Tresor-Backup für einen Empfänger-Public-Key hybride PQC-verschlüsseln und wieder entschlüsseln.
 
 ## Kryptografische Architektur (Post-Quantum Ready)
-- **Quantensicherer Ruhezustand (At Rest):** `PBKDF2-HMAC-SHA-512` (**600.000 Iterationen**, 16-Byte-Salt) + `AES-256-GCM` (12-Byte-IV) über die native Web Crypto API — bietet 128 Bit Post-Quantum-Sicherheitsmarge gegen den Grover-Algorithmus.
+- **Lokale Speicherung** mit PBKDF2-HMAC-SHA-512 und AES-256-GCM.
 - **Hybrider Post-Quantum-KEM (`ML-KEM-768` + `ECDH P-256`):**
-  - Reine, abhängigkeitsfreie Vanilla-JS-Implementierung von **FIPS 203 `ML-KEM-768`** (Gitter-KEM über `Z_3329` mit NTT/InvNTT und nativem `Keccak-f[1600]` für `SHA3-256`, `SHA3-512`, `SHAKE128`, `SHAKE256`, `ek = 1184 B`, `dk = 2400 B`, `c = 1088 B`).
+  - [ML-KEM-768](https://github.com/paulmillr/noble-post-quantum) ist offline eingebettet.
   - Kombiniert im Hybrid-Modus mit nativem Web Crypto `ECDH P-256` über `HKDF-SHA-512` zu einem 256-Bit `AES-256-GCM`-Sitzungsschlüssel (schützt gegen „Harvest Now, Decrypt Later“).
-- **Live PQC-Selbsttest:** Prüft direkt im Browser einen kompletten `KeyGen → Encaps → Decaps → HKDF-SHA-512 → AES-256-GCM`-Durchlauf inkl. Manipulations-Rückweisungs-Test und Laufzeitmessung in ms.
+- Der Selbsttest prüft den hybriden Ablauf mit einem temporären Schlüsselpaar.
 - **TOTP 2FA (RFC 6238):** Echte `HMAC-SHA1`-Berechnung via `crypto.subtle` mit 30-Sekunden-SVG-Countdown-Ring.
 - **Passwort- & Passphrase-Generator:** Kryptografisch sicher via `crypto.getRandomValues` ohne Modulo-Bias.
 - **Zero-Network-Design:** Keinerlei Netzwerkaufrufe, keine CDNs, kein Tracking.
 
 ## Transparenter Sicherheitshinweis
-`AES-256-GCM` + `PBKDF2-HMAC-SHA-512` (600.000 Iterationen) gilt nach aktuellem Stand als quantensicher im Ruhezustand. `ML-KEM-768` (FIPS 203) läuft im Hybrid-Modus zusammen mit nativem Web Crypto `ECDH P-256` als reine, auditierbare Zero-Dependency-Vanilla-JS-Implementierung unter MIT-Lizenz.
+Die Tests prüfen Interoperabilität mit ausgewählten Vektoren aus [NIST ACVP](https://github.com/usnistgov/ACVP-Server/tree/master/gen-val/json-files) und [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238.html). Kein Sicherheitsaudit und keine Zertifizierung.
 
 ## Abgedeckte Top-100-Business-Kategorien
 - Post-Quantum-fähiger Passwort-Manager & Zugangsdaten-Tresor
