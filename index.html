@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f8f8fb">
+  <title>KryptoTresor PQC — Post-Quantum Passwort- &amp; Geheimnis-Tresor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23613bd6'/%3E%3Crect x='14' y='22' width='20' height='15' rx='4' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M18 22v-5a6 6 0 0 1 12 0v5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='29.5' r='2' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f8f8fb;
+      --surface: #ffffff;
+      --ink: #221e32;
+      --sub: #666376;
+      --brand: #613bd6;
+      --accent: #6b45e7;
+      --deep: #4a29b7;
+      --pale: #f1edff;
+      --edge: #e5e3eb;
+      --teal: #12624e;
+      --teal-bg: #e8f5f1;
+      --error: #ab2450;
+      --error-bg: #fdecf1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --shadow: 0 6px 20px #2920440a, 0 1px 3px #20134508;
+      --radius: 14px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 15px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: 1px solid var(--edge); background: var(--surface);
+      border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: 13.5px;
+      display: inline-flex; align-items: center; gap: 6px; transition: background .15s, border-color .15s, color .15s;
+    }
+    button:hover { border-color: var(--brand); color: var(--brand); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: var(--deep); border-color: var(--deep); color: #fff; }
+    .btn-pale { background: var(--pale); color: var(--brand); border-color: transparent; }
+    .btn-pale:hover { background: #e5dcff; color: var(--deep); }
+    .btn-danger { color: var(--error); border-color: #f3cdd8; background: var(--error-bg); }
+    .btn-danger:hover { background: var(--error); color: #fff; border-color: var(--error); }
+    .btn-sm { padding: 5px 9px; font-size: 12.5px; border-radius: 8px; }
+    input[type="text"], input[type="password"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--surface);
+    }
+    label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--edge); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.2; display: flex; align-items: center; gap: 7px; }
+    .brand .sub { font-size: 12px; color: var(--sub); }
+    .pqc-tag { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--teal-bg); color: var(--teal); letter-spacing: .04em; }
+    nav.tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--edge); flex-wrap: wrap; }
+    nav.tabs button { border: none; background: transparent; color: var(--sub); padding: 7px 13px; border-radius: 9px; }
+    nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(--brand); box-shadow: 0 1px 4px #221e3214; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--teal-bg); color: var(--teal); font-variant-numeric: tabular-nums; }
+    .pill.warn { background: var(--amber-bg); color: var(--amber); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    main.wrap { max-width: 1220px; margin: 0 auto; padding: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
+    .lock-shell { max-width: 510px; margin: 30px auto; }
+    .vault-grid { display: grid; grid-template-columns: 245px 1fr; gap: 18px; align-items: start; }
+    .cat-btn {
+      width: 100%; justify-content: space-between; border: 1px solid transparent;
+      background: transparent; color: var(--ink); padding: 9px 11px; border-radius: 10px;
+    }
+    .cat-btn:hover { background: var(--bg); border-color: transparent; color: var(--brand); }
+    .cat-btn.active { background: var(--pale); color: var(--brand); }
+    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+    .entry-card {
+      border: 1px solid var(--edge); border-radius: 13px; padding: 14px 16px;
+      background: var(--surface); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .entry-card:hover { border-color: #c5b6f5; }
+    .entry-main { min-width: 220px; flex: 1; }
+    .entry-title { font-weight: 800; font-size: 15.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--pale); color: var(--brand); }
+    .badge.ok { background: var(--teal-bg); color: var(--teal); }
+    .badge.err { background: var(--error-bg); color: var(--error); }
+    .badge.warn { background: var(--amber-bg); color: var(--amber); }
+
+    .totp-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 10px; border-radius: 10px; background: var(--pale); color: var(--deep);
+      cursor: pointer; font-family: var(--mono); font-weight: 800; font-size: 15px; letter-spacing: .08em;
+    }
+    .totp-box:hover { background: #e5dcff; }
+
+    .gen-output {
+      font-family: var(--mono); font-size: 20px; font-weight: 700;
+      padding: 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--edge);
+      word-break: break-all; letter-spacing: .03em;
+    }
+    .meter { height: 8px; border-radius: 999px; background: var(--edge); overflow: hidden; margin-top: 8px; }
+    .meter-fill { height: 100%; transition: width .2s; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); padding: 15px 17px; box-shadow: var(--shadow); }
+    .kpi .k-lbl { font-size: 12px; color: var(--sub); font-weight: 700; text-transform: uppercase; }
+    .kpi .k-val { font-size: 26px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .pqc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    pre.code-out {
+      margin: 0; padding: 11px; border-radius: 10px; background: var(--bg);
+      border: 1px solid var(--edge); overflow: auto; max-height: 220px;
+      font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all;
+    }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .divider { border: 0; border-top: 1px solid var(--edge); margin: 12px 0; }
+    .notice { padding: 10px 13px; border-radius: 10px; background: var(--pale); color: var(--deep); font-size: 13px; }
+    .notice.ok { background: var(--teal-bg); color: var(--teal); }
+    .notice.err { background: var(--error-bg); color: var(--error); }
+
+    dialog {
+      border: 1px solid var(--edge); border-radius: 16px; padding: 0;
+      max-width: 580px; width: calc(100% - 28px);
+      box-shadow: 0 24px 60px #221e322e; background: var(--surface); color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(34, 30, 50, 0.42); backdrop-filter: blur(2px); }
+    .dlg-head { padding: 15px 18px; border-bottom: 1px solid var(--edge); display: flex; align-items: center; justify-content: space-between; }
+    .dlg-head h2 { margin: 0; font-size: 16.5px; }
+    .dlg-body { padding: 16px 18px; max-height: 75vh; overflow-y: auto; }
+
+    footer.legal {
+      max-width: 1220px; margin: 24px auto 32px; padding: 0 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      color: var(--sub); font-size: 12.5px;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: var(--ink); color: #fff;
+      padding: 10px 16px; border-radius: 10px; font-size: 13.5px;
+      box-shadow: 0 10px 28px #221e3238; opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .vault-grid, .pqc-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media print {
+      header.topbar, .no-print, footer.legal, dialog { display: none !important; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>KryptoTresor <span class="pqc-tag">PQC HYBRID</span></h1>
+        <div class="sub">AES-256-GCM · PBKDF2-SHA512 (600k) · ML-KEM-768 + ECDH P-256</div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="mainNav" aria-label="Ansicht" hidden>
+      <button type="button" data-view="vault" aria-selected="true">Tresor</button>
+      <button type="button" data-view="pqc" aria-selected="false">Post-Quantum Teilen &amp; Backup</button>
+      <button type="button" data-view="generator" aria-selected="false">Generator</button>
+      <button type="button" data-view="audit" aria-selected="false">Sicherheits-Audit</button>
+    </nav>
+
+    <div class="top-actions" id="unlockedActions" hidden>
+      <span class="pill" id="clipBadge" hidden><span class="dot"></span> Ablage löscht in <span id="clipSec">20</span>s</span>
+      <span class="pill warn" id="lockTimerBadge" title="Automatische Sperre">Auto-Lock: <span id="lockRem">05:00</span></span>
+      <button type="button" id="btnNewEntry" class="btn-primary">+ Neuer Eintrag</button>
+      <button type="button" id="btnBackup">Backup</button>
+      <button type="button" id="btnLockNow" class="btn-danger">Sperren</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LOCK SCREEN -->
+    <section id="view-lock" class="lock-shell">
+      <div class="card stack">
+        <div style="text-align:center">
+          <div class="brand-icon" style="width:52px;height:52px;margin:0 auto 10px;border-radius:14px">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+          </div>
+          <h2 id="lockHeading" style="margin:0 0 4px">Tresor entsperren</h2>
+          <p id="lockSub" style="margin:0;font-size:13.5px;color:var(--sub)">Quantensicher verschlüsselt mit PBKDF2-HMAC-SHA-512 (600.000 Iterationen) &amp; AES-256-GCM.</p>
+        </div>
+
+        <div class="notice ok" style="font-size:12.5px">
+          <strong>PQC-Sicherheitsstatus:</strong> AES-256-GCM + SHA-512 bietet 128 Bit Post-Quantum-Sicherheitsmarge (gegen Grover) im Ruhezustand. Für den Schlüsselaustausch steht hybrides <strong>FIPS 203 ML-KEM-768 + ECDH P-256</strong> (reines Vanilla JS, Zero-Dependency) bereit.
+        </div>
+
+        <form id="unlockForm" class="stack">
+          <div>
+            <label class="lbl" for="masterPw">Master-Passwort</label>
+            <input id="masterPw" type="password" autocomplete="current-password" required placeholder="Master-Passwort eingeben...">
+          </div>
+          <div id="confirmPwWrap" hidden>
+            <label class="lbl" for="masterPwConfirm">Master-Passwort wiederholen</label>
+            <input id="masterPwConfirm" type="password" autocomplete="new-password" placeholder="Zur Bestätigung wiederholen...">
+          </div>
+          <div id="lockError" class="notice err" hidden></div>
+          <button type="submit" id="btnUnlockSubmit" class="btn-primary" style="justify-content:center;padding:11px">Tresor entsperren</button>
+        </form>
+
+        <hr class="divider">
+        <div class="stack" style="gap:8px">
+          <button type="button" id="btnStartDemo" class="btn-pale" style="justify-content:center">Demo-Tresor mit Beispieldaten starten (Passwort: demo2026)</button>
+          <button type="button" id="btnImportOnLock" style="justify-content:center">Verschlüsselte .vault.json importieren</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VAULT VIEW -->
+    <section id="view-vault" hidden>
+      <div class="vault-grid">
+        <aside class="card stack">
+          <div class="lbl">Kategorien</div>
+          <div id="catList" class="stack" style="gap:4px"></div>
+          <hr class="divider">
+          <div>
+            <label class="lbl" for="autoLockSelect">Auto-Lock-Timer</label>
+            <select id="autoLockSelect">
+              <option value="1">1 Minute</option>
+              <option value="5" selected>5 Minuten</option>
+              <option value="10">10 Minuten</option>
+              <option value="30">30 Minuten</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="clipClearSelect">Zwischenablage leeren nach</label>
+            <select id="clipClearSelect">
+              <option value="10">10 Sekunden</option>
+              <option value="20" selected>20 Sekunden</option>
+              <option value="45">45 Sekunden</option>
+              <option value="0">Aus</option>
+            </select>
+          </div>
+        </aside>
+
+        <section class="stack">
+          <div class="card" style="padding:12px 16px">
+            <input id="vaultSearch" type="text" placeholder="Tresor durchsuchen (Titel, Benutzername, URL, Notizen)...">
+          </div>
+          <div class="entry-list" id="entryList"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- POST-QUANTUM SHARE & BACKUP VIEW -->
+    <section id="view-pqc" hidden>
+      <div class="stack">
+        <div class="card stack">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <strong>Post-Quantum Hybrid-Kryptografie (FIPS 203 ML-KEM-768 + ECDH P-256 → HKDF-SHA-512 → AES-256-GCM)</strong>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--sub)">
+                AES-256-GCM + SHA-512 ist im Ruhezustand quantensicher (128-Bit PQC-Marge). Für das Teilen und asymmetrische Backups kombiniert KryptoTresor natives Web Crypto ECDH P-256 mit reinem Vanilla-JS ML-KEM-768 (Zero-Dependency, MIT-Lizenz).
+              </p>
+            </div>
+            <button type="button" id="btnPqcSelfTest" class="btn-primary">PQC Selbsttest (ML-KEM-768 + ECDH Hybrid)</button>
+          </div>
+          <div id="pqcSelfTestOut" class="notice ok" hidden></div>
+        </div>
+
+        <div class="card stack">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <strong>1. Eigenes Hybrid-PQC-Schlüsselpaar (ML-KEM-768 + ECDH P-256)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="btnGenPqcKey" class="btn-primary btn-sm">Neues Hybrid-Schlüsselpaar erzeugen</button>
+              <button type="button" id="btnCopyMyPub" class="btn-pale btn-sm">Public Key kopieren</button>
+              <button type="button" id="btnExportMyPub" class="btn-sm">Public Key (.json) speichern</button>
+            </div>
+          </div>
+          <div id="pqcKeyMeta" style="font-size:12.5px;color:var(--sub)"></div>
+          <pre id="myPqcPubOut" class="code-out">Noch kein Schlüsselpaar erzeugt. Klicke auf „Neues Hybrid-Schlüsselpaar erzeugen“ (der private Schlüssel wird AES-256-GCM-verschlüsselt im Tresor gespeichert).</pre>
+        </div>
+
+        <div class="pqc-grid">
+          <!-- ENCAPSULATE & ENCRYPT -->
+          <div class="card stack">
+            <strong>2. Für Empfänger PQC-verschlüsseln (Encapsulate)</strong>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <label class="lbl" for="pqcRecipientPub">Empfänger Hybrid-Public-Key (JSON)</label>
+                <button type="button" id="btnUseOwnPub" class="btn-sm" style="margin-bottom:4px">Eigenen Key einfügen</button>
+              </div>
+              <textarea id="pqcRecipientPub" class="mono" rows="4" placeholder='{"suite":"ML-KEM-768+ECDH-P256",...}'></textarea>
+            </div>
+            <div>
+              <label class="lbl" for="pqcPlainInput">Geheimnis / Nachricht (oder unten kompletten Tresor wählen)</label>
+              <textarea id="pqcPlainInput" rows="3" placeholder="Geheime Zugangsdaten, API-Key oder Notiz..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="btnPqcEncSecret" class="btn-primary btn-sm">Text PQC-verschlüsseln</button>
+              <button type="button" id="btnPqcEncVault" class="btn-pale btn-sm">Gesamten Tresor als PQC-Backup kapseln</button>
+            </div>
+            <div>
+              <label class="lbl" for="pqcCipherOut">Erzeugtes Hybrid-PQC-Paket (zum Teilen / Speichern)</label>
+              <textarea id="pqcCipherOut" class="mono" rows="5" readonly placeholder="Verschlüsseltes Hybrid-Paket erscheint hier..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="btnCopyPqcPkg" class="btn-sm btn-pale">Paket kopieren</button>
+              <button type="button" id="btnDlPqcPkg" class="btn-sm">Als .pqc.json speichern</button>
+            </div>
+          </div>
+
+          <!-- DECAPSULATE & DECRYPT -->
+          <div class="card stack">
+            <strong>3. Empfangenes PQC-Paket entschlüsseln (Decapsulate)</strong>
+            <p style="font-size:13px;color:var(--sub);margin:0">Nutzt deinen im Tresor gespeicherten privaten ML-KEM-768 + ECDH P-256 Schlüssel.</p>
+            <div>
+              <label class="lbl" for="pqcCipherIn">Hybrid-PQC-Paket einfügen (JSON)</label>
+              <textarea id="pqcCipherIn" class="mono" rows="6" placeholder='{"suite":"ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM",...}'></textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="btnPqcDecrypt" class="btn-primary btn-sm">Entkapseln &amp; Entschlüsseln</button>
+              <button type="button" id="btnPqcMergeDecrypted" class="btn-pale btn-sm" hidden>Entschlüsselte Einträge in Tresor mergen</button>
+            </div>
+            <div>
+              <div class="lbl">Entschlüsselter Inhalt</div>
+              <pre id="pqcDecryptedOut" class="code-out">Noch kein Paket entschlüsselt.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENERATOR VIEW -->
+    <section id="view-generator" hidden>
+      <div class="card stack" style="max-width:740px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <strong>Kryptografisch sicherer Generator (crypto.getRandomValues)</strong>
+          <div style="display:flex;gap:6px">
+            <button type="button" id="genModePw" class="btn-sm btn-pale">Zufallspasswort</button>
+            <button type="button" id="genModePhrase" class="btn-sm">Deutsche Passphrase</button>
+          </div>
+        </div>
+        <div class="gen-output" id="genOutput"></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub)">
+            <span id="genEntropyText"></span>
+            <span id="genStrengthLabel" style="font-weight:700"></span>
+          </div>
+          <div class="meter"><div class="meter-fill" id="genMeterFill" style="width:100%;background:var(--teal)"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="btnGenRefresh" class="btn-primary">Neu generieren</button>
+          <button type="button" id="btnGenCopy" class="btn-pale">Kopieren (mit Auto-Clear)</button>
+        </div>
+        <hr class="divider">
+        <div id="genPwOpts" class="stack">
+          <div>
+            <label class="lbl" for="genLen">Länge: <span id="genLenVal">20</span> Zeichen</label>
+            <input id="genLen" type="range" min="8" max="64" value="20" style="width:100%;accent-color:var(--brand)">
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="optUpper" checked> Großbuchstaben (A–Z)</label>
+            <label><input type="checkbox" id="optLower" checked> Kleinbuchstaben (a–z)</label>
+            <label><input type="checkbox" id="optNum" checked> Ziffern (0–9)</label>
+            <label><input type="checkbox" id="optSym" checked> Sonderzeichen (!@#$%)</label>
+          </div>
+          <label><input type="checkbox" id="optNoAmbig" checked> Verwechselbare Zeichen ausschließen (0, O, l, 1, I)</label>
+        </div>
+        <div id="genPhraseOpts" class="stack" hidden>
+          <div class="row">
+            <div>
+              <label class="lbl" for="phraseWords">Anzahl Wörter</label>
+              <input id="phraseWords" type="number" min="4" max="8" value="5">
+            </div>
+            <div>
+              <label class="lbl" for="phraseSep">Trennzeichen</label>
+              <input id="phraseSep" type="text" value="-" maxlength="3">
+            </div>
+          </div>
+          <label><input type="checkbox" id="phraseAddNum" checked> Zufallszahl anhängen</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIT VIEW -->
+    <section id="view-audit" hidden>
+      <div class="kpi-grid" id="auditKpis"></div>
+      <div class="card stack">
+        <strong>Befunde &amp; Handlungsempfehlungen</strong>
+        <div id="auditList" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal">
+    <div>KryptoTresor PQC · 100 % offline · PBKDF2-SHA512 (600k) · AES-256-GCM · FIPS 203 ML-KEM-768 + ECDH P-256 Hybrid</div>
+    <div><button type="button" class="btn-sm" id="btnPrivacy">Sicherheit &amp; Lizenz (MIT)</button></div>
+  </footer>
+
+  <!-- ENTRY DIALOG -->
+  <dialog id="entryDialog">
+    <div class="dlg-head">
+      <h2 id="entryDlgTitle">Eintrag bearbeiten</h2>
+      <button type="button" class="btn-sm" onclick="this.closest('dialog').close()">Schließen</button>
+    </div>
+    <form id="entryForm" class="dlg-body stack">
+      <input type="hidden" id="enId">
+      <div class="row">
+        <div>
+          <label class="lbl" for="enTitle">Titel</label>
+          <input id="enTitle" type="text" required placeholder="z. B. Firmen-Git-Server">
+        </div>
+        <div>
+          <label class="lbl" for="enCat">Kategorie</label>
+          <select id="enCat">
+            <option value="login">Login</option>
+            <option value="api">API-Key / Token</option>
+            <option value="note">Sichere Notiz</option>
+            <option value="finance">Finanzen / Lizenz</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label class="lbl" for="enUser">Benutzername / E-Mail</label>
+          <input id="enUser" type="text" placeholder="name@beispiel.de">
+        </div>
+        <div>
+          <label class="lbl" for="enUrl">URL / Dienst</label>
+          <input id="enUrl" type="text" placeholder="https://portal.beispiel.de">
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="enPass">Passwort / Geheimnis</label>
+        <div style="display:flex;gap:6px">
+          <input id="enPass" type="text" class="mono" placeholder="Passwort oder Schlüssel...">
+          <button type="button" id="btnQuickGen" class="btn-pale btn-sm" style="white-space:nowrap">Generieren</button>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="enTotp">TOTP 2FA-Secret (Base32, optional)</label>
+        <input id="enTotp" type="text" class="mono" placeholder="z. B. JBSWY3DPEHPK3PXP">
+      </div>
+      <div>
+        <label class="lbl" for="enNotes">Notizen / Recovery-Codes</label>
+        <textarea id="enNotes" rows="3"></textarea>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
+        <button type="button" id="btnDelEntry" class="btn-danger" hidden>Löschen</button>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <button type="button" onclick="this.closest('dialog').close()">Abbrechen</button>
+          <button type="submit" class="btn-primary">Verschlüsselt speichern</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- BACKUP DIALOG -->
+  <dialog id="backupDialog">
+    <div class="dlg-head">
+      <h2>Verschlüsseltes Backup (.vault.json)</h2>
+      <button type="button" class="btn-sm" onclick="this.closest('dialog').close()">Schließen</button>
+    </div>
+    <div class="dlg-body stack">
+      <div class="notice ok">
+        Die Backup-Datei enthält ausschließlich PBKDF2-HMAC-SHA-512 (600k) + AES-256-GCM Chiffretext, Salt und IV — niemals Klartext.
+      </div>
+      <button type="button" id="btnExportVault" class="btn-primary">Verschlüsselte .vault.json herunterladen</button>
+      <hr class="divider">
+      <div>
+        <strong>Verschlüsselte .vault.json importieren</strong>
+        <input type="file" id="vaultFileInput" accept=".json,.vault.json,application/json" style="margin-top:6px">
+        <div style="margin-top:8px">
+          <label class="lbl" for="importPw">Master-Passwort der Backup-Datei</label>
+          <input id="importPw" type="password" placeholder="Passwort der .vault.json...">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button type="button" id="btnImportMerge" class="btn-primary">Entschlüsseln &amp; Merge</button>
+          <button type="button" id="btnImportReplace" class="btn-danger">Tresor ersetzen</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="privacyDialog">
+    <div class="dlg-head">
+      <h2>PQC-Sicherheit, Zero-Network &amp; MIT-Lizenz</h2>
+      <button type="button" class="btn-sm" onclick="this.closest('dialog').close()">Schließen</button>
+    </div>
+    <div class="dlg-body stack" style="font-size:13.5px">
+      <p><strong>At Rest (quantensicher):</strong> PBKDF2-HMAC-SHA-512 (600.000 Iterationen) + AES-256-GCM via nativer Browser Web Crypto API (128 Bit Post-Quantum-Sicherheitsmarge gegen Grover).</p>
+      <p><strong>Hybrid-KEM (Post-Quantum):</strong> Reines, abhängigkeitsfreies Vanilla-JS <strong>FIPS 203 ML-KEM-768</strong> (Gitter-KEM über Z_3329 mit NTT &amp; Keccak/SHA-3) kombiniert mit nativem Web Crypto <strong>ECDH P-256</strong> über <strong>HKDF-SHA-512</strong> → <strong>AES-256-GCM</strong>.</p>
+      <p><strong>Zero-Network:</strong> Keinerlei Netzwerkaufrufe, keine CDNs, keine Tracker. MIT License — Copyright (c) 2026.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const ITERATIONS = 600000;
+    const KDF_HASH = "SHA-512";
+    const CAT_LABELS = { all: "Alle Einträge", login: "Logins", api: "API-Keys & Tokens", note: "Sichere Notizen", finance: "Finanzen & Lizenzen" };
+    const DE_WORDS = [
+      "Alpen","Anker","Apfel","Atlas","Bach","Bambus","Berg","Birke","Blitz","Blume","Bogen","Brücke","Buche","Dachs","Diamant","Donner",
+      "Eiche","Eisberg","Elster","Falke","Farn","Feder","Felsen","Feuer","Fichte","Fluss","Fuchs","Funke","Garten","Gipfel","Glanz","Granit",
+      "Hafen","Hammer","Hasel","Heide","Herbst","Himmel","Hirsch","Honig","Insel","Juwel","Kiefer","Klang","Klee","Komet","Koralle","Krone",
+      "Kupfer","Lachs","Laterne","Laub","Lerche","Licht","Linde","Lotus","Luchs","Magnet","Marmor","Meise","Meteor","Mond","Moos","Morgen",
+      "Nebel","Norden","Opal","Orkan","Otter","Palme","Panther","Perle","Pfeil","Pflaume","Pinie","Planet","Polar","Quarz","Quelle","Rabe",
+      "Regen","Reiher","Rinde","Rubin","Saphir","Schnee","Segel","Silber","Smaragd","Sommer","Sonne","Specht","Spiegel","Stern","Strom","Sturm",
+      "Tanne","Taube","Teich","Tiger","Topas","Traube","Tulpe","Turm","Ufer","Ulme","Vulkan","Wachs","Wald","Welle","Wiese","Wind","Winter","Wolke","Zeder"
+    ];
+
+    const uid = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // === Pure Vanilla JS FIPS 203 ML-KEM-768 (Lattice KEM over Z_3329 + Keccak/SHA-3) ===
+    const MLKEM768 = (() => {
+      const M64 = 0xffffffffffffffffn;
+      const rotl64 = (x, n) => n === 0n ? x : (((x << n) | (x >> (64n - n))) & M64);
+      const RC = [
+        0x0000000000000001n,0x0000000000008082n,0x800000000000808an,0x8000000080008000n,
+        0x000000000000808bn,0x0000000080000001n,0x8000000080008081n,0x8000000000008009n,
+        0x000000000000008an,0x0000000000000088n,0x0000000080008009n,0x000000008000000an,
+        0x000000008000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,
+        0x8000000000008002n,0x8000000000000080n,0x000000000000800an,0x800000008000000an,
+        0x8000000080008081n,0x8000000000008080n,0x0000000080000001n,0x8000000080008008n
+      ];
+      const RHO = [0n,1n,62n,28n,27n,36n,44n,6n,55n,20n,3n,10n,43n,25n,39n,41n,45n,15n,21n,8n,18n,2n,61n,56n,14n];
+      const PI = [0,10,20,5,15,16,1,11,21,6,7,17,2,12,22,23,8,18,3,13,14,24,9,19,4];
+
+      function keccakF1600(st) {
+        const C = new Array(5), D = new Array(5), B = new Array(25);
+        for (let r = 0; r < 24; r++) {
+          for (let x = 0; x < 5; x++) C[x] = st[x] ^ st[x+5] ^ st[x+10] ^ st[x+15] ^ st[x+20];
+          for (let x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ rotl64(C[(x+1)%5], 1n);
+          for (let i = 0; i < 25; i++) st[i] ^= D[i % 5];
+          for (let i = 0; i < 25; i++) B[PI[i]] = rotl64(st[i], RHO[i]);
+          for (let y = 0; y < 25; y += 5) {
+            for (let x = 0; x < 5; x++) st[y+x] = B[y+x] ^ ((~B[y+(x+1)%5] & M64) & B[y+(x+2)%5]);
+          }
+          st[0] ^= RC[r];
+        }
+      }
+
+      function keccak(input, rate, dsByte, outLen) {
+        const st = new Array(25).fill(0n);
+        const blk = new Uint8Array(rate);
+        let off = 0;
+        while (off + rate <= input.length) {
+          for (let i = 0; i < rate; i += 8) {
+            let v = 0n;
+            for (let b = 0; b < 8; b++) v |= BigInt(input[off + i + b]) << BigInt(b * 8);
+            st[i >> 3] ^= v;
+          }
+          keccakF1600(st);
+          off += rate;
+        }
+        const rem = input.length - off;
+        blk.fill(0);
+        blk.set(input.subarray(off), 0);
+        blk[rem] ^= dsByte;
+        blk[rate - 1] ^= 0x80;
+        for (let i = 0; i < rate; i += 8) {
+          let v = 0n;
+          for (let b = 0; b < 8; b++) v |= BigInt(blk[i + b]) << BigInt(b * 8);
+          st[i >> 3] ^= v;
+        }
+        keccakF1600(st);
+        const out = new Uint8Array(outLen);
+        let pos = 0;
+        while (pos < outLen) {
+          for (let i = 0; i < rate && pos < outLen; i++) {
+            out[pos++] = Number((st[i >> 3] >> BigInt((i & 7) * 8)) & 0xffn);
+          }
+          if (pos < outLen) keccakF1600(st);
+        }
+        return out;
+      }
+
+      const sha3_256 = (m) => keccak(m, 136, 0x06, 32);
+      const sha3_512 = (m) => keccak(m, 72, 0x06, 64);
+      const shake128 = (m, len) => keccak(m, 168, 0x1f, len);
+      const shake256 = (m, len) => keccak(m, 136, 0x1f, len);
+
+      const Q = 3329, K = 3, DU = 10, DV = 4;
+      const modQ = (x) => { const r = x % Q; return r < 0 ? r + Q : r; };
+      const bitRev7 = (i) => { let r = 0; for (let b = 0; b < 7; b++) r = (r << 1) | ((i >> b) & 1); return r; };
+      const powMod = (base, exp) => {
+        let res = 1, b = base % Q, e = exp;
+        while (e > 0) { if (e & 1) res = (res * b) % Q; b = (b * b) % Q; e >>= 1; }
+        return res;
+      };
+      const ZETAS = new Int32Array(128);
+      const ZETAS_BASE = new Int32Array(128);
+      for (let i = 0; i < 128; i++) {
+        ZETAS[i] = powMod(17, bitRev7(i));
+        ZETAS_BASE[i] = powMod(17, 2 * bitRev7(i) + 1);
+      }
+
+      function ntt(poly) {
+        const f = Int32Array.from(poly);
+        let k = 1;
+        for (let len = 128; len >= 2; len >>= 1) {
+          for (let start = 0; start < 256; start += 2 * len) {
+            const zeta = ZETAS[k++];
+            for (let j = start; j < start + len; j++) {
+              const t = (zeta * f[j + len]) % Q;
+              f[j + len] = modQ(f[j] - t);
+              f[j] = modQ(f[j] + t);
+            }
+          }
+        }
+        return f;
+      }
+
+      function invNtt(poly) {
+        const f = Int32Array.from(poly);
+        let k = 127;
+        for (let len = 2; len <= 128; len <<= 1) {
+          for (let start = 0; start < 256; start += 2 * len) {
+            const zeta = ZETAS[k--];
+            for (let j = start; j < start + len; j++) {
+              const t = f[j];
+              f[j] = modQ(t + f[j + len]);
+              f[j + len] = modQ(zeta * (f[j + len] - t));
+            }
+          }
+        }
+        for (let i = 0; i < 256; i++) f[i] = (f[i] * 3303) % Q;
+        return f;
+      }
+
+      function mulNTTs(a, b) {
+        const c = new Int32Array(256);
+        for (let i = 0; i < 128; i++) {
+          const a0 = a[2*i], a1 = a[2*i+1], b0 = b[2*i], b1 = b[2*i+1], g = ZETAS_BASE[i];
+          c[2*i] = modQ(a0 * b0 + ((a1 * b1) % Q) * g);
+          c[2*i+1] = modQ(a0 * b1 + a1 * b0);
+        }
+        return c;
+      }
+      function addPoly(a, b) { const c = new Int32Array(256); for (let i = 0; i < 256; i++) c[i] = modQ(a[i] + b[i]); return c; }
+      function subPoly(a, b) { const c = new Int32Array(256); for (let i = 0; i < 256; i++) c[i] = modQ(a[i] - b[i]); return c; }
+      const compress = (x, d) => Math.floor(((x * (1 << d)) + 1664) / Q) & ((1 << d) - 1);
+      const decompress = (y, d) => (y * Q + (1 << (d - 1))) >> d;
+
+      function byteEncode(F, d) {
+        const out = new Uint8Array(32 * d);
+        let bitPos = 0;
+        for (let i = 0; i < 256; i++) {
+          const a = F[i];
+          for (let j = 0; j < d; j++) {
+            if ((a >> j) & 1) out[bitPos >> 3] |= (1 << (bitPos & 7));
+            bitPos++;
+          }
+        }
+        return out;
+      }
+      function byteDecode(B, d) {
+        const F = new Int32Array(256);
+        const m = d < 12 ? (1 << d) : Q;
+        let bitPos = 0;
+        for (let i = 0; i < 256; i++) {
+          let v = 0;
+          for (let j = 0; j < d; j++) {
+            v |= ((B[bitPos >> 3] >> (bitPos & 7)) & 1) << j;
+            bitPos++;
+          }
+          F[i] = v % m;
+        }
+        return F;
+      }
+      function sampleNTT(rho, iByte, jByte) {
+        const seed = new Uint8Array(34);
+        seed.set(rho, 0); seed[32] = iByte; seed[33] = jByte;
+        const xof = shake128(seed, 840);
+        const a = new Int32Array(256);
+        let j = 0, p = 0;
+        while (j < 256) {
+          const b0 = xof[p], b1 = xof[p + 1], b2 = xof[p + 2];
+          p += 3;
+          const d1 = b0 | ((b1 & 0x0f) << 8);
+          const d2 = (b1 >> 4) | (b2 << 4);
+          if (d1 < Q) a[j++] = d1;
+          if (d2 < Q && j < 256) a[j++] = d2;
+        }
+        return a;
+      }
+      function sampleCBD2(sigma, nonce) {
+        const inp = new Uint8Array(33);
+        inp.set(sigma, 0); inp[32] = nonce;
+        const B = shake256(inp, 128);
+        const f = new Int32Array(256);
+        for (let i = 0; i < 256; i++) {
+          const base = 4 * i;
+          const bit = (k) => (B[(base + k) >> 3] >> ((base + k) & 7)) & 1;
+          f[i] = modQ((bit(0) + bit(1)) - (bit(2) + bit(3)));
+        }
+        return f;
+      }
+      function concat(...arrs) {
+        const out = new Uint8Array(arrs.reduce((s, a) => s + a.length, 0));
+        let off = 0;
+        for (const a of arrs) { out.set(a, off); off += a.length; }
+        return out;
+      }
+
+      function kpkeKeyGen(d) {
+        const g = sha3_512(concat(d, new Uint8Array([K])));
+        const rho = g.subarray(0, 32), sigma = g.subarray(32, 64);
+        const A = Array.from({ length: K }, (_, i) => Array.from({ length: K }, (_, j) => sampleNTT(rho, j, i)));
+        const sHat = [], eHat = [];
+        let n = 0;
+        for (let i = 0; i < K; i++) sHat.push(ntt(sampleCBD2(sigma, n++)));
+        for (let i = 0; i < K; i++) eHat.push(ntt(sampleCBD2(sigma, n++)));
+        const tHat = [];
+        for (let i = 0; i < K; i++) {
+          let acc = eHat[i];
+          for (let j = 0; j < K; j++) acc = addPoly(acc, mulNTTs(A[i][j], sHat[j]));
+          tHat.push(acc);
+        }
+        return {
+          ekPke: concat(...tHat.map(p => byteEncode(p, 12)), rho),
+          dkPke: concat(...sHat.map(p => byteEncode(p, 12)))
+        };
+      }
+      function kpkeEncrypt(ekPke, m, r) {
+        const tHat = [];
+        for (let i = 0; i < K; i++) tHat.push(byteDecode(ekPke.subarray(i * 384, (i + 1) * 384), 12));
+        const rho = ekPke.subarray(K * 384, K * 384 + 32);
+        const A = Array.from({ length: K }, (_, i) => Array.from({ length: K }, (_, j) => sampleNTT(rho, j, i)));
+        const yHat = [], e1 = [];
+        let n = 0;
+        for (let i = 0; i < K; i++) yHat.push(ntt(sampleCBD2(r, n++)));
+        for (let i = 0; i < K; i++) e1.push(sampleCBD2(r, n++));
+        const e2 = sampleCBD2(r, n++);
+        const u = [];
+        for (let i = 0; i < K; i++) {
+          let acc = new Int32Array(256);
+          for (let j = 0; j < K; j++) acc = addPoly(acc, mulNTTs(A[j][i], yHat[j]));
+          u.push(addPoly(invNtt(acc), e1[i]));
+        }
+        let accV = new Int32Array(256);
+        for (let i = 0; i < K; i++) accV = addPoly(accV, mulNTTs(tHat[i], yHat[i]));
+        const mu = Int32Array.from(byteDecode(m, 1), b => decompress(b, 1));
+        const v = addPoly(addPoly(invNtt(accV), e2), mu);
+        const c1 = concat(...u.map(p => byteEncode(Int32Array.from(p, x => compress(x, DU)), DU)));
+        const c2 = byteEncode(Int32Array.from(v, x => compress(x, DV)), DV);
+        return concat(c1, c2);
+      }
+      function kpkeDecrypt(dkPke, c) {
+        const u = [], c1Len = 32 * DU;
+        for (let i = 0; i < K; i++) u.push(Int32Array.from(byteDecode(c.subarray(i * c1Len, (i + 1) * c1Len), DU), y => decompress(y, DU)));
+        const v = Int32Array.from(byteDecode(c.subarray(K * c1Len), DV), y => decompress(y, DV));
+        const sHat = [];
+        for (let i = 0; i < K; i++) sHat.push(byteDecode(dkPke.subarray(i * 384, (i + 1) * 384), 12));
+        let acc = new Int32Array(256);
+        for (let i = 0; i < K; i++) acc = addPoly(acc, mulNTTs(sHat[i], ntt(u[i])));
+        return byteEncode(Int32Array.from(subPoly(v, invNtt(acc)), x => compress(x, 1)), 1);
+      }
+      function keyGen() {
+        const d = crypto.getRandomValues(new Uint8Array(32));
+        const z = crypto.getRandomValues(new Uint8Array(32));
+        const { ekPke, dkPke } = kpkeKeyGen(d);
+        return { ek: ekPke, dk: concat(dkPke, ekPke, sha3_256(ekPke), z) };
+      }
+      function encaps(ek) {
+        const m = crypto.getRandomValues(new Uint8Array(32));
+        const kr = sha3_512(concat(m, sha3_256(ek)));
+        return { c: kpkeEncrypt(ek, m, kr.slice(32, 64)), ss: kr.slice(0, 32) };
+      }
+      function decaps(dk, c) {
+        const dkPke = dk.subarray(0, 384 * K);
+        const ek = dk.subarray(384 * K, 768 * K + 32);
+        const h = dk.subarray(768 * K + 32, 768 * K + 64);
+        const z = dk.subarray(768 * K + 64, 768 * K + 96);
+        const mPrime = kpkeDecrypt(dkPke, c);
+        const kr = sha3_512(concat(mPrime, h));
+        const kPrime = kr.slice(0, 32), rPrime = kr.slice(32, 64);
+        const kBar = shake256(concat(z, c), 32);
+        const cPrime = kpkeEncrypt(ek, mPrime, rPrime);
+        let diff = 0;
+        for (let i = 0; i < c.length; i++) diff |= (c[i] ^ cPrime[i]);
+        const mask = diff === 0 ? 0xff : 0x00;
+        const out = new Uint8Array(32);
+        for (let i = 0; i < 32; i++) out[i] = (kPrime[i] & mask) | (kBar[i] & (~mask & 0xff));
+        return out;
+      }
+      return { keyGen, encaps, decaps, sha3_256, concat };
+    })();
+
+    // === Hybrid PQC (ML-KEM-768 + native Web Crypto ECDH P-256 -> HKDF-SHA-512 -> AES-256-GCM) ===
+    function b64Enc(bytes) { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); }
+    function b64Dec(str) {
+      const bin = atob(str); const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    const toHex = (bytes) => [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+
+    async function generateHybridKeyPair() {
+      const pq = MLKEM768.keyGen();
+      const ec = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+      const ecPubJwk = await crypto.subtle.exportKey("jwk", ec.publicKey);
+      const ecPrivJwk = await crypto.subtle.exportKey("jwk", ec.privateKey);
+      const fp = toHex(MLKEM768.sha3_256(pq.ek)).slice(0, 16).toUpperCase();
+      return {
+        createdAt: new Date().toISOString(),
+        fingerprint: fp,
+        pub: { suite: "ML-KEM-768+ECDH-P256", mlkemEk: b64Enc(pq.ek), ecdhPubJwk: ecPubJwk, fingerprint: fp },
+        priv: { mlkemDk: b64Enc(pq.dk), ecdhPrivJwk: ecPrivJwk }
+      };
+    }
+
+    async function deriveHybridAesKey(ssPq, ssEcdh, salt) {
+      const ikm = MLKEM768.concat(ssPq, ssEcdh);
+      const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-512", salt, info: new TextEncoder().encode("KryptoTresor-Hybrid-MLKEM768-ECDH-P256-v1") },
+        base,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function hybridEncrypt(recipientPub, plaintextObj) {
+      const ek = b64Dec(recipientPub.mlkemEk);
+      const { c: pqCt, ss: ssPq } = MLKEM768.encaps(ek);
+      const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+      const recEcPub = await crypto.subtle.importKey("jwk", recipientPub.ecdhPubJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      const ssEcdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: recEcPub }, eph.privateKey, 256));
+      const ephPubJwk = await crypto.subtle.exportKey("jwk", eph.publicKey);
+      const salt = crypto.getRandomValues(new Uint8Array(32));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const aesKey = await deriveHybridAesKey(ssPq, ssEcdh, salt);
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, new TextEncoder().encode(JSON.stringify(plaintextObj)));
+      return {
+        pkg: {
+          version: 1,
+          suite: "ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM",
+          mlkemCt: b64Enc(pqCt),
+          ephemeralEcdhPubJwk: ephPubJwk,
+          salt: b64Enc(salt),
+          iv: b64Enc(iv),
+          ciphertext: b64Enc(new Uint8Array(ct)),
+          createdAt: new Date().toISOString()
+        },
+        ssPq, ssEcdh
+      };
+    }
+
+    async function hybridDecrypt(myPriv, pkg) {
+      const dk = b64Dec(myPriv.mlkemDk);
+      const pqCt = b64Dec(pkg.mlkemCt);
+      const ssPq = MLKEM768.decaps(dk, pqCt);
+      const myEcPriv = await crypto.subtle.importKey("jwk", myPriv.ecdhPrivJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+      const ephPub = await crypto.subtle.importKey("jwk", pkg.ephemeralEcdhPubJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      const ssEcdh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: ephPub }, myEcPriv, 256));
+      const aesKey = await deriveHybridAesKey(ssPq, ssEcdh, b64Dec(pkg.salt));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(pkg.iv) }, aesKey, b64Dec(pkg.ciphertext));
+      return { plaintext: JSON.parse(new TextDecoder().decode(pt)), ssPq, ssEcdh };
+    }
+
+    // IndexedDB + fallback
+    const DB_NAME = "kryptotresor-db";
+    function openDB() {
+      return new Promise((res, rej) => {
+        if (!("indexedDB" in window)) return rej(new Error("no-idb"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function dbGet(k) {
+      try {
+        const db = await openDB();
+        return await new Promise((res, rej) => {
+          const r = db.transaction("kv", "readonly").objectStore("kv").get(k);
+          r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+        });
+      } catch { try { return JSON.parse(localStorage.getItem(DB_NAME + ":" + k) || "null"); } catch { return null; } }
+    }
+    async function dbSet(k, v) {
+      try {
+        const db = await openDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(v, k);
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      } catch { try { localStorage.setItem(DB_NAME + ":" + k, JSON.stringify(v)); } catch {} }
+    }
+
+    // --- Quantum-Safe Symmetric At-Rest Encryption (PBKDF2-HMAC-SHA-512 600k + AES-256-GCM) ---
+    async function deriveAesKey(password, salt, iterations = ITERATIONS, hash = KDF_HASH) {
+      const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations, hash },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+    async function encryptVault(payload, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(password, salt, ITERATIONS, KDF_HASH);
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(payload)));
+      return {
+        version: 2,
+        kdf: "PBKDF2-HMAC-SHA-512",
+        hash: KDF_HASH,
+        iterations: ITERATIONS,
+        cipher: "AES-256-GCM",
+        salt: b64Enc(salt),
+        iv: b64Enc(iv),
+        ciphertext: b64Enc(new Uint8Array(ct)),
+        updatedAt: new Date().toISOString()
+      };
+    }
+    async function decryptVault(envelope, password) {
+      const hash = envelope.hash || (envelope.kdf && envelope.kdf.includes("512") ? "SHA-512" : "SHA-256");
+      const key = await deriveAesKey(password, b64Dec(envelope.salt), envelope.iterations || ITERATIONS, hash);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Dec(envelope.iv) }, key, b64Dec(envelope.ciphertext));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+
+    // --- Real RFC 6238 TOTP (HMAC-SHA1 via Web Crypto) ---
+    function base32ToBytes(b32) {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const clean = String(b32 || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+      let bits = 0, val = 0; const out = [];
+      for (const ch of clean) {
+        val = (val << 5) | alphabet.indexOf(ch); bits += 5;
+        if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+      }
+      return new Uint8Array(out);
+    }
+    async function computeTotp(secret) {
+      try {
+        const keyBytes = base32ToBytes(secret);
+        if (!keyBytes.length) return null;
+        let t = Math.floor(Date.now() / 1000 / 30);
+        const counter = new Uint8Array(8);
+        for (let i = 7; i >= 0; i--) { counter[i] = t & 0xff; t = Math.floor(t / 256); }
+        const hmacKey = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+        const sig = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, counter));
+        const offset = sig[sig.length - 1] & 0x0f;
+        const code = (((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff)) % 1000000;
+        return String(code).padStart(6, "0");
+      } catch { return null; }
+    }
+
+    // --- Unbiased Crypto Random Generator ---
+    function randInt(max) {
+      const limit = Math.floor(0x100000000 / max) * max;
+      const buf = new Uint32Array(1); let v;
+      do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+      return v % max;
+    }
+    function generatePassword(len, opts) {
+      let pool = "";
+      if (opts.upper) pool += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (opts.lower) pool += "abcdefghijklmnopqrstuvwxyz";
+      if (opts.num) pool += "0123456789";
+      if (opts.sym) pool += "!@#$%^&*()-_=+[]{}:;,.?";
+      if (opts.noAmbig) pool = pool.replace(/[0Ol1I]/g, "");
+      if (!pool) pool = "abcdefghijkmnopqrstuvwxyz23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) out += pool[randInt(pool.length)];
+      return { value: out, entropy: Math.round(len * Math.log2(pool.length)) };
+    }
+    function generatePassphrase(words, sep, addNum) {
+      const chosen = [];
+      for (let i = 0; i < words; i++) chosen.push(DE_WORDS[randInt(DE_WORDS.length)]);
+      let value = chosen.join(sep || "-");
+      if (addNum) value += (sep || "-") + (10 + randInt(90));
+      return { value, entropy: Math.round(words * Math.log2(DE_WORDS.length) + (addNum ? 6.5 : 0)) };
+    }
+    function scorePassword(pw) {
+      if (!pw) return { score: 0, label: "Leer", color: "var(--error)" };
+      let pool = 0;
+      if (/[a-z]/.test(pw)) pool += 26;
+      if (/[A-Z]/.test(pw)) pool += 26;
+      if (/[0-9]/.test(pw)) pool += 10;
+      if (/[^a-zA-Z0-9]/.test(pw)) pool += 32;
+      const bits = Math.round(pw.length * Math.log2(Math.max(pool, 10)));
+      if (bits < 45) return { score: 25, bits, label: "Schwach", color: "var(--error)" };
+      if (bits < 70) return { score: 55, bits, label: "Mittel", color: "var(--amber)" };
+      if (bits < 95) return { score: 80, bits, label: "Stark", color: "var(--brand)" };
+      return { score: 100, bits, label: "Sehr stark", color: "var(--teal)" };
+    }
+
+    function makeDemoEntries() {
+      const now = new Date().toISOString();
+      return [
+        { id: "e-1", title: "Firmen-Admin-Portal", category: "login", username: "m.zimmermann@beispiel-firma.de", url: "https://admin.beispiel-firma.de", password: "K9#vP4!mX2@qL8&rT5wN", totpSecret: "JBSWY3DPEHPK3PXP", notes: "Hardware-Backup-Code im Safe", updatedAt: now },
+        { id: "e-2", title: "Git-Repository Server", category: "login", username: "mark-dev", url: "https://git.intern.local", password: "Alpen-Komet-Falke-Granit-42", totpSecret: "GEZDGNBVGY3TQOJQ", notes: "SSH-Key Ed25519 zusätzlich hinterlegt", updatedAt: now },
+        { id: "e-3", title: "Produktions-API-Schlüssel", category: "api", username: "service-prod-eu", url: "https://api.intern.local/v2", password: "DEMO-KEY-9f8e7d6c5b4a3210fedcba987654", totpSecret: "", notes: "Rotation geplant: Q2 2027", updatedAt: now },
+        { id: "e-4", title: "Altes Test-System (Audit-Beispiel)", category: "login", username: "testadmin", url: "https://staging.intern.local", password: "Sommer2024!", totpSecret: "", notes: "Absichtlich schwaches Passwort für Sicherheits-Audit", updatedAt: now },
+        { id: "e-5", title: "Zweites Test-Portal (Wiederverwendung)", category: "login", username: "qa-user", url: "https://qa.intern.local", password: "Sommer2024!", totpSecret: "", notes: "Demonstrations-Eintrag für Duplikat-Erkennung", updatedAt: now },
+        { id: "e-6", title: "Notfall-Wiederherstellungsnotiz", category: "note", username: "", url: "", password: "PIN-Tresor-Büro: 849201", totpSecret: "", notes: "Verschlüsselte Notiz für Offline-Aufbewahrung.", updatedAt: now }
+      ];
+    }
+
+    let state = {
+      unlocked: false,
+      hasStoredVault: false,
+      masterPassword: null,
+      items: [],
+      pqcKeyPair: null,
+      lastDecryptedItems: null,
+      view: "vault",
+      activeCat: "all",
+      genMode: "pw",
+      revealedIds: new Set(),
+      autoLockMinutes: 5,
+      lastActivity: Date.now(),
+      clipCountdown: 0
+    };
+    let tickInterval = null, clipInterval = null;
+
+    function touchActivity() { state.lastActivity = Date.now(); }
+    ["click", "keydown", "mousemove"].forEach(ev => window.addEventListener(ev, touchActivity, { passive: true }));
+
+    async function saveEncrypted() {
+      if (!state.unlocked || !state.masterPassword) return;
+      const env = await encryptVault({ items: state.items, pqcKeyPair: state.pqcKeyPair }, state.masterPassword);
+      await dbSet("vault", env);
+      state.hasStoredVault = true;
+    }
+
+    function lockVault(reason) {
+      state.unlocked = false;
+      state.masterPassword = null;
+      state.items = [];
+      state.pqcKeyPair = null;
+      state.lastDecryptedItems = null;
+      state.revealedIds.clear();
+      clearInterval(tickInterval);
+      document.getElementById("mainNav").hidden = true;
+      document.getElementById("unlockedActions").hidden = true;
+      ["vault", "pqc", "generator", "audit"].forEach(v => document.getElementById("view-" + v).hidden = true);
+      document.getElementById("view-lock").hidden = false;
+      document.getElementById("masterPw").value = "";
+      document.getElementById("masterPwConfirm").value = "";
+      updateLockScreenMode();
+      if (reason) showToast(reason);
+    }
+
+    function updateLockScreenMode() {
+      const isNew = !state.hasStoredVault;
+      document.getElementById("lockHeading").textContent = isNew ? "Neuen PQC-Tresor einrichten" : "PQC-Tresor entsperren";
+      document.getElementById("btnUnlockSubmit").textContent = isNew ? "Quantensicheren Tresor erstellen" : "Tresor entsperren";
+      document.getElementById("confirmPwWrap").hidden = !isNew;
+      document.getElementById("lockError").hidden = true;
+    }
+
+    function enterUnlocked() {
+      state.unlocked = true;
+      state.lastActivity = Date.now();
+      document.getElementById("view-lock").hidden = true;
+      document.getElementById("mainNav").hidden = false;
+      document.getElementById("unlockedActions").hidden = false;
+      switchView("vault");
+      clearInterval(tickInterval);
+      tickInterval = setInterval(onSecondTick, 1000);
+      onSecondTick();
+    }
+
+    function switchView(v) {
+      state.view = v;
+      ["vault", "pqc", "generator", "audit"].forEach(k => {
+        document.getElementById("view-" + k).hidden = (k !== v);
+        const btn = document.querySelector('#mainNav button[data-view="' + k + '"]');
+        if (btn) btn.setAttribute("aria-selected", String(k === v));
+      });
+      if (v === "vault") renderVault();
+      if (v === "pqc") renderPqcView();
+      if (v === "generator") runGenerator();
+      if (v === "audit") renderAudit();
+    }
+
+    async function copySecret(text, label) {
+      try { await navigator.clipboard.writeText(text); } catch { prompt("Kopieren:", text); return; }
+      showToast((label || "Wert") + " kopiert");
+      const sec = Number(document.getElementById("clipClearSelect").value);
+      if (sec > 0) {
+        clearInterval(clipInterval);
+        state.clipCountdown = sec;
+        const badge = document.getElementById("clipBadge");
+        const secEl = document.getElementById("clipSec");
+        badge.hidden = false;
+        secEl.textContent = String(state.clipCountdown);
+        clipInterval = setInterval(async () => {
+          state.clipCountdown--;
+          if (state.clipCountdown <= 0) {
+            clearInterval(clipInterval);
+            badge.hidden = true;
+            try { await navigator.clipboard.writeText(""); } catch {}
+            showToast("Zwischenablage automatisch geleert");
+          } else secEl.textContent = String(state.clipCountdown);
+        }, 1000);
+      }
+    }
+
+    async function onSecondTick() {
+      if (!state.unlocked) return;
+      const elapsedSec = Math.floor((Date.now() - state.lastActivity) / 1000);
+      const rem = Math.max(0, state.autoLockMinutes * 60 - elapsedSec);
+      document.getElementById("lockRem").textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+      if (rem === 0) { lockVault("Tresor wegen Inaktivität automatisch gesperrt"); return; }
+
+      const secInStep = 30 - (Math.floor(Date.now() / 1000) % 30);
+      const circ = 2 * Math.PI * 8;
+      const dash = ((secInStep / 30) * circ).toFixed(1);
+      for (const el of document.querySelectorAll("[data-totp-secret]")) {
+        const code = await computeTotp(el.dataset.totpSecret);
+        if (code) {
+          el.dataset.totpCode = code;
+          el.innerHTML =
+            '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">' +
+              '<circle cx="10" cy="10" r="8" fill="none" stroke="#d5c8ff" stroke-width="2.5"/>' +
+              '<circle cx="10" cy="10" r="8" fill="none" stroke="' + (secInStep <= 5 ? "#ab2450" : "#613bd6") + '" stroke-width="2.5" stroke-dasharray="' + dash + ' ' + circ.toFixed(1) + '" transform="rotate(-90 10 10)"/>' +
+            '</svg><span>' + code.slice(0, 3) + ' ' + code.slice(3) + '</span><span style="font-size:11px;font-weight:600;color:var(--sub)">' + secInStep + 's</span>';
+        }
+      }
+    }
+
+    function renderVault() {
+      const counts = { all: state.items.length, login: 0, api: 0, note: 0, finance: 0 };
+      state.items.forEach(x => { if (counts[x.category] !== undefined) counts[x.category]++; });
+      const catList = document.getElementById("catList");
+      catList.innerHTML = Object.entries(CAT_LABELS).map(([k, lbl]) =>
+        '<button type="button" class="cat-btn' + (state.activeCat === k ? " active" : "") + '" data-cat="' + k + '">' +
+          '<span>' + esc(lbl) + '</span><span style="font-size:12px;font-variant-numeric:tabular-nums">' + (counts[k] || 0) + '</span></button>'
+      ).join("");
+      catList.querySelectorAll("button").forEach(b => b.onclick = () => { state.activeCat = b.dataset.cat; renderVault(); });
+
+      const q = (document.getElementById("vaultSearch").value || "").toLowerCase();
+      const list = state.items.filter(item => (state.activeCat === "all" || item.category === state.activeCat) && (!q || (item.title + " " + item.username + " " + item.url + " " + item.notes).toLowerCase().includes(q)));
+      const box = document.getElementById("entryList");
+      if (!list.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:var(--sub);padding:32px">Keine passenden Einträge gefunden.</div>';
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const revealed = state.revealedIds.has(item.id);
+        const st = scorePassword(item.password);
+        return '<div class="entry-card"><div class="entry-main">' +
+          '<div class="entry-title">' + esc(item.title) +
+            ' <span class="badge">' + esc(CAT_LABELS[item.category] || item.category) + '</span>' +
+            (item.password ? ' <span class="badge ' + (st.score >= 80 ? "ok" : (st.score >= 55 ? "warn" : "err")) + '">' + st.label + '</span>' : "") +
+          '</div>' +
+          '<div style="font-size:13px;color:var(--sub);margin-top:2px">' + esc([item.username, item.url].filter(Boolean).join(" · ")) + '</div>' +
+          (revealed && item.password ? '<div class="mono" style="margin-top:6px;padding:6px 10px;background:var(--bg);border-radius:8px;word-break:break-all">' + esc(item.password) + '</div>' : "") +
+          (revealed && item.notes ? '<div style="font-size:12.5px;color:var(--sub);margin-top:5px">' + esc(item.notes) + '</div>' : "") +
+        '</div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          (item.totpSecret ? '<div class="totp-box" data-totp-secret="' + esc(item.totpSecret) + '" title="Klicken zum Kopieren">··· ···</div>' : "") +
+          (item.username ? '<button type="button" class="btn-sm" data-copy-user="' + esc(item.id) + '">User</button>' : "") +
+          (item.password ? '<button type="button" class="btn-sm btn-pale" data-copy-pw="' + esc(item.id) + '">Passwort</button>' : "") +
+          '<button type="button" class="btn-sm" data-reveal="' + esc(item.id) + '">' + (revealed ? "Verbergen" : "Anzeigen") + '</button>' +
+          '<button type="button" class="btn-sm" data-edit="' + esc(item.id) + '">Bearbeiten</button>' +
+        '</div></div>';
+      }).join("");
+
+      box.querySelectorAll("[data-totp-secret]").forEach(el => el.onclick = () => { if (el.dataset.totpCode) copySecret(el.dataset.totpCode, "TOTP-Code"); });
+      box.querySelectorAll("[data-copy-user]").forEach(b => b.onclick = () => { const it = state.items.find(x => x.id === b.dataset.copyUser); if (it) copySecret(it.username, "Benutzername"); });
+      box.querySelectorAll("[data-copy-pw]").forEach(b => b.onclick = () => { const it = state.items.find(x => x.id === b.dataset.copyPw); if (it) copySecret(it.password, "Passwort"); });
+      box.querySelectorAll("[data-reveal]").forEach(b => b.onclick = () => { const id = b.dataset.reveal; if (state.revealedIds.has(id)) state.revealedIds.delete(id); else state.revealedIds.add(id); renderVault(); });
+      box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEntryModal(b.dataset.edit));
+      onSecondTick();
+    }
+
+    function renderPqcView() {
+      if (state.pqcKeyPair) {
+        document.getElementById("pqcKeyMeta").innerHTML =
+          'Fingerabdruck (SHA3-256): <strong class="mono">' + esc(state.pqcKeyPair.fingerprint) + '</strong> · ML-KEM-768 Public Key: 1184 Bytes · ECDH P-256: 65 Bytes · Erstellt: ' + new Date(state.pqcKeyPair.createdAt).toLocaleString("de-DE");
+        document.getElementById("myPqcPubOut").textContent = JSON.stringify(state.pqcKeyPair.pub, null, 2);
+      } else {
+        document.getElementById("pqcKeyMeta").textContent = "Kein aktives Hybrid-PQC-Schlüsselpaar im Tresor.";
+      }
+    }
+
+    function runGenerator() {
+      document.getElementById("genModePw").className = "btn-sm " + (state.genMode === "pw" ? "btn-pale" : "");
+      document.getElementById("genModePhrase").className = "btn-sm " + (state.genMode === "phrase" ? "btn-pale" : "");
+      document.getElementById("genPwOpts").hidden = state.genMode !== "pw";
+      document.getElementById("genPhraseOpts").hidden = state.genMode !== "phrase";
+      let res;
+      if (state.genMode === "pw") {
+        const len = Number(document.getElementById("genLen").value);
+        document.getElementById("genLenVal").textContent = String(len);
+        res = generatePassword(len, {
+          upper: document.getElementById("optUpper").checked,
+          lower: document.getElementById("optLower").checked,
+          num: document.getElementById("optNum").checked,
+          sym: document.getElementById("optSym").checked,
+          noAmbig: document.getElementById("optNoAmbig").checked
+        });
+      } else {
+        res = generatePassphrase(Math.max(4, Math.min(8, Number(document.getElementById("phraseWords").value) || 5)), document.getElementById("phraseSep").value || "-", document.getElementById("phraseAddNum").checked);
+      }
+      document.getElementById("genOutput").textContent = res.value;
+      const sc = scorePassword(res.value);
+      document.getElementById("genEntropyText").textContent = "Geschätzte Entropie: ~" + res.entropy + " Bit";
+      document.getElementById("genStrengthLabel").textContent = sc.label;
+      document.getElementById("genStrengthLabel").style.color = sc.color;
+      document.getElementById("genMeterFill").style.width = sc.score + "%";
+      document.getElementById("genMeterFill").style.background = sc.color;
+    }
+
+    function renderAudit() {
+      const pwCounts = new Map();
+      state.items.forEach(it => { if (it.password) pwCounts.set(it.password, (pwCounts.get(it.password) || 0) + 1); });
+      const weak = state.items.filter(it => it.password && scorePassword(it.password).score < 55);
+      const reused = state.items.filter(it => it.password && (pwCounts.get(it.password) || 0) > 1);
+      const no2fa = state.items.filter(it => it.category === "login" && !it.totpSecret);
+      const score = state.items.length ? Math.max(0, Math.round(100 - (weak.length * 15) - (reused.length * 12) - (no2fa.length * 5))) : 100;
+
+      document.getElementById("auditKpis").innerHTML =
+        '<div class="kpi"><div class="k-lbl">Tresor-Score</div><div class="k-val" style="color:' + (score >= 80 ? "var(--teal)" : "var(--amber)") + '">' + score + ' / 100</div></div>' +
+        '<div class="kpi"><div class="k-lbl">Schwache Passwörter</div><div class="k-val" style="color:' + (weak.length ? "var(--error)" : "var(--teal)") + '">' + weak.length + '</div></div>' +
+        '<div class="kpi"><div class="k-lbl">Wiederverwendet</div><div class="k-val" style="color:' + (reused.length ? "var(--error)" : "var(--teal)") + '">' + reused.length + '</div></div>' +
+        '<div class="kpi"><div class="k-lbl">Logins ohne 2FA</div><div class="k-val">' + no2fa.length + '</div></div>';
+
+      const findings = [];
+      reused.forEach(it => findings.push({ sev: "err", title: it.title, msg: "Dieses Passwort wird mehrfach verwendet.", id: it.id }));
+      weak.forEach(it => findings.push({ sev: "err", title: it.title, msg: "Schwaches Passwort erkannt — mindestens 16 zufällige Zeichen empfohlen.", id: it.id }));
+      no2fa.forEach(it => findings.push({ sev: "warn", title: it.title, msg: "Kein TOTP-2FA-Secret hinterlegt.", id: it.id }));
+      const box = document.getElementById("auditList");
+      box.innerHTML = findings.length ? findings.map(f =>
+        '<div class="entry-card"><div><strong>' + esc(f.title) + '</strong> <span class="badge ' + f.sev + '">' + (f.sev === "err" ? "Hoch" : "Hinweis") + '</span><div style="font-size:13px;color:var(--sub)">' + esc(f.msg) + '</div></div>' +
+        '<button type="button" class="btn-sm btn-pale" data-fix="' + esc(f.id) + '">Jetzt beheben</button></div>'
+      ).join("") : '<div class="notice ok">Ausgezeichnet! Keine offensichtlichen Passwort-Risiken gefunden.</div>';
+      box.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => openEntryModal(b.dataset.fix));
+    }
+
+    function openEntryModal(id) {
+      const it = id ? state.items.find(x => x.id === id) : null;
+      document.getElementById("entryDlgTitle").textContent = it ? "Eintrag bearbeiten" : "Neuer Tresor-Eintrag";
+      document.getElementById("enId").value = it ? it.id : "";
+      document.getElementById("enTitle").value = it ? it.title : "";
+      document.getElementById("enCat").value = it ? it.category : "login";
+      document.getElementById("enUser").value = it ? (it.username || "") : "";
+      document.getElementById("enUrl").value = it ? (it.url || "") : "";
+      document.getElementById("enPass").value = it ? (it.password || "") : "";
+      document.getElementById("enTotp").value = it ? (it.totpSecret || "") : "";
+      document.getElementById("enNotes").value = it ? (it.notes || "") : "";
+      document.getElementById("btnDelEntry").hidden = !it;
+      document.getElementById("entryDialog").showModal();
+    }
+
+    // --- Wire PQC View ---
+    document.getElementById("btnPqcSelfTest").onclick = async () => {
+      const out = document.getElementById("pqcSelfTestOut");
+      out.hidden = false;
+      out.className = "notice";
+      out.textContent = "Führe ML-KEM-768 + ECDH P-256 + HKDF-SHA-512 + AES-256-GCM Selbsttest aus...";
+      try {
+        const t0 = performance.now();
+        const kp = await generateHybridKeyPair();
+        const probe = { test: "Post-Quantum Hybrid Roundtrip OK", ts: Date.now() };
+        const enc = await hybridEncrypt(kp.pub, probe);
+        const dec = await hybridDecrypt(kp.priv, enc.pkg);
+        const pqMatch = toHex(enc.ssPq) === toHex(dec.ssPq);
+        const ecMatch = toHex(enc.ssEcdh) === toHex(dec.ssEcdh);
+        const ptMatch = dec.plaintext.test === probe.test;
+        // Tamper rejection check on ML-KEM-768
+        const badCt = b64Dec(enc.pkg.mlkemCt);
+        badCt[0] ^= 1;
+        const ssBad = MLKEM768.decaps(b64Dec(kp.priv.mlkemDk), badCt);
+        const tamperOk = toHex(ssBad) !== toHex(enc.ssPq);
+        const dt = (performance.now() - t0).toFixed(1);
+        if (!pqMatch || !ecMatch || !ptMatch || !tamperOk) throw new Error("Verifikation fehlgeschlagen");
+        out.className = "notice ok";
+        out.innerHTML =
+          '<strong>✓ PQC-Selbsttest bestanden (' + dt + ' ms)</strong><br>' +
+          '• ML-KEM-768 (FIPS 203): KeyGen (ek=1184 B, dk=2400 B) → Encaps (c=1088 B) → Decaps Shared-Secret-Match: <strong class="mono">' + toHex(enc.ssPq).slice(0, 24) + '…</strong><br>' +
+          '• Implizite Rückweisung bei 1-Bit-Manipulation: <strong>bestanden</strong><br>' +
+          '• Hybrid ECDH P-256 + HKDF-SHA-512 + AES-256-GCM Roundtrip: <strong>100 % verifiziert</strong>';
+      } catch (e) {
+        out.className = "notice err";
+        out.textContent = "Selbsttest fehlgeschlagen: " + e.message;
+      }
+    };
+
+    document.getElementById("btnGenPqcKey").onclick = async () => {
+      state.pqcKeyPair = await generateHybridKeyPair();
+      await saveEncrypted();
+      renderPqcView();
+      showToast("Hybrid PQC-Schlüsselpaar (ML-KEM-768 + ECDH P-256) erstellt & verschlüsselt gespeichert");
+    };
+    document.getElementById("btnCopyMyPub").onclick = async () => {
+      if (!state.pqcKeyPair) { showToast("Bitte zuerst ein Schlüsselpaar erzeugen"); return; }
+      try { await navigator.clipboard.writeText(JSON.stringify(state.pqcKeyPair.pub, null, 2)); showToast("Hybrid Public Key kopiert"); } catch {}
+    };
+    document.getElementById("btnExportMyPub").onclick = () => {
+      if (!state.pqcKeyPair) { showToast("Bitte zuerst ein Schlüsselpaar erzeugen"); return; }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state.pqcKeyPair.pub, null, 2)], { type: "application/json" }));
+      a.download = "kryptotresor-pqc-pubkey-" + state.pqcKeyPair.fingerprint.toLowerCase() + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    };
+    document.getElementById("btnUseOwnPub").onclick = () => {
+      if (!state.pqcKeyPair) { showToast("Bitte zuerst oben ein Schlüsselpaar erzeugen"); return; }
+      document.getElementById("pqcRecipientPub").value = JSON.stringify(state.pqcKeyPair.pub);
+    };
+
+    async function runPqcEncrypt(payloadObj) {
+      try {
+        const pub = JSON.parse(document.getElementById("pqcRecipientPub").value.trim());
+        if (!pub || !pub.mlkemEk || !pub.ecdhPubJwk) throw new Error("Kein gültiger Hybrid-Public-Key");
+        const { pkg } = await hybridEncrypt(pub, payloadObj);
+        document.getElementById("pqcCipherOut").value = JSON.stringify(pkg, null, 2);
+        showToast("Hybrid PQC-Paket (ML-KEM-768 + ECDH P-256) erstellt");
+      } catch (e) { showToast("Verschlüsselung fehlgeschlagen: " + e.message); }
+    }
+    document.getElementById("btnPqcEncSecret").onclick = () => {
+      const txt = document.getElementById("pqcPlainInput").value;
+      if (!txt.trim()) { showToast("Bitte Text zum Verschlüsseln eingeben"); return; }
+      runPqcEncrypt({ kind: "secret", text: txt });
+    };
+    document.getElementById("btnPqcEncVault").onclick = () => runPqcEncrypt({ kind: "vault-backup", items: state.items });
+    document.getElementById("btnCopyPqcPkg").onclick = async () => {
+      const v = document.getElementById("pqcCipherOut").value;
+      if (!v) return;
+      try { await navigator.clipboard.writeText(v); showToast("PQC-Paket kopiert"); } catch {}
+    };
+    document.getElementById("btnDlPqcPkg").onclick = () => {
+      const v = document.getElementById("pqcCipherOut").value;
+      if (!v) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([v], { type: "application/json" }));
+      a.download = "kryptotresor-hybrid.pqc.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    };
+    document.getElementById("btnPqcDecrypt").onclick = async () => {
+      if (!state.pqcKeyPair) { showToast("Kein privater PQC-Schlüssel im Tresor vorhanden"); return; }
+      try {
+        const pkg = JSON.parse(document.getElementById("pqcCipherIn").value.trim());
+        const { plaintext } = await hybridDecrypt(state.pqcKeyPair.priv, pkg);
+        if (plaintext.kind === "vault-backup" && Array.isArray(plaintext.items)) {
+          state.lastDecryptedItems = plaintext.items;
+          document.getElementById("btnPqcMergeDecrypted").hidden = false;
+          document.getElementById("pqcDecryptedOut").textContent = "Tresor-Backup erfolgreich entschlüsselt (" + plaintext.items.length + " Einträge):\n" + JSON.stringify(plaintext.items.map(x => ({ title: x.title, category: x.category, username: x.username })), null, 2);
+        } else {
+          state.lastDecryptedItems = null;
+          document.getElementById("btnPqcMergeDecrypted").hidden = true;
+          document.getElementById("pqcDecryptedOut").textContent = plaintext.text || JSON.stringify(plaintext, null, 2);
+        }
+        showToast("Hybrid PQC-Paket erfolgreich entschlüsselt");
+      } catch (e) {
+        document.getElementById("pqcDecryptedOut").textContent = "Entschlüsselung fehlgeschlagen (falscher Empfänger-Schlüssel oder manipuliertes Paket).";
+      }
+    };
+    document.getElementById("btnPqcMergeDecrypted").onclick = async () => {
+      if (!Array.isArray(state.lastDecryptedItems)) return;
+      const ids = new Set(state.items.map(x => x.id));
+      let added = 0;
+      for (const it of state.lastDecryptedItems) { if (it && it.id && !ids.has(it.id)) { state.items.push(it); added++; } }
+      await saveEncrypted();
+      showToast(added + " neue Einträge aus PQC-Backup übernommen");
+    };
+
+    // --- Unlock / Demo / Entry / Backup ---
+    document.getElementById("unlockForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById("masterPw").value;
+      const errEl = document.getElementById("lockError");
+      errEl.hidden = true;
+      if (!state.hasStoredVault) {
+        const pw2 = document.getElementById("masterPwConfirm").value;
+        if (pw.length < 6) { errEl.textContent = "Bitte mindestens 6 Zeichen als Master-Passwort wählen."; errEl.hidden = false; return; }
+        if (pw !== pw2) { errEl.textContent = "Die beiden Passwörter stimmen nicht überein."; errEl.hidden = false; return; }
+        state.masterPassword = pw;
+        state.items = [];
+        state.pqcKeyPair = await generateHybridKeyPair();
+        state.unlocked = true;
+        await saveEncrypted();
+        enterUnlocked();
+        showToast("Quantensicherer Tresor erstellt");
+      } else {
+        try {
+          const env = await dbGet("vault");
+          const data = await decryptVault(env, pw);
+          state.masterPassword = pw;
+          state.items = Array.isArray(data.items) ? data.items : [];
+          state.pqcKeyPair = data.pqcKeyPair || null;
+          enterUnlocked();
+          showToast("Tresor erfolgreich entschlüsselt");
+        } catch {
+          errEl.textContent = "Falsches Master-Passwort oder beschädigter Tresor.";
+          errEl.hidden = false;
+        }
+      }
+    };
+
+    document.getElementById("btnStartDemo").onclick = async () => {
+      state.masterPassword = "demo2026";
+      state.items = makeDemoEntries();
+      state.pqcKeyPair = await generateHybridKeyPair();
+      state.unlocked = true;
+      await saveEncrypted();
+      enterUnlocked();
+      showToast("Demo-Tresor entschlüsselt (Master-Passwort: demo2026)");
+    };
+
+    document.getElementById("btnImportOnLock").onclick = () => document.getElementById("backupDialog").showModal();
+    document.getElementById("btnBackup").onclick = () => document.getElementById("backupDialog").showModal();
+    document.getElementById("btnPrivacy").onclick = () => document.getElementById("privacyDialog").showModal();
+    document.getElementById("btnLockNow").onclick = () => lockVault("Tresor gesperrt");
+    document.getElementById("btnNewEntry").onclick = () => openEntryModal(null);
+    document.querySelectorAll("#mainNav button").forEach(b => b.onclick = () => switchView(b.dataset.view));
+    document.getElementById("vaultSearch").oninput = renderVault;
+    document.getElementById("autoLockSelect").onchange = (e) => { state.autoLockMinutes = Number(e.target.value); touchActivity(); };
+    document.getElementById("btnQuickGen").onclick = () => {
+      document.getElementById("enPass").value = generatePassword(22, { upper: true, lower: true, num: true, sym: true, noAmbig: true }).value;
+    };
+    document.getElementById("entryForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("enId").value || uid();
+      const entry = {
+        id,
+        title: document.getElementById("enTitle").value.trim(),
+        category: document.getElementById("enCat").value,
+        username: document.getElementById("enUser").value.trim(),
+        url: document.getElementById("enUrl").value.trim(),
+        password: document.getElementById("enPass").value,
+        totpSecret: document.getElementById("enTotp").value.replace(/\s+/g, "").toUpperCase(),
+        notes: document.getElementById("enNotes").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      const idx = state.items.findIndex(x => x.id === id);
+      if (idx >= 0) state.items[idx] = entry; else state.items.unshift(entry);
+      await saveEncrypted();
+      document.getElementById("entryDialog").close();
+      if (state.view === "audit") renderAudit(); else renderVault();
+      showToast("Eintrag AES-256-GCM verschlüsselt gespeichert");
+    };
+    document.getElementById("btnDelEntry").onclick = async () => {
+      const id = document.getElementById("enId").value;
+      state.items = state.items.filter(x => x.id !== id);
+      await saveEncrypted();
+      document.getElementById("entryDialog").close();
+      if (state.view === "audit") renderAudit(); else renderVault();
+      showToast("Eintrag gelöscht");
+    };
+
+    document.getElementById("genModePw").onclick = () => { state.genMode = "pw"; runGenerator(); };
+    document.getElementById("genModePhrase").onclick = () => { state.genMode = "phrase"; runGenerator(); };
+    document.getElementById("btnGenRefresh").onclick = runGenerator;
+    document.getElementById("btnGenCopy").onclick = () => copySecret(document.getElementById("genOutput").textContent, "Generiertes Passwort");
+    ["genLen","optUpper","optLower","optNum","optSym","optNoAmbig","phraseWords","phraseSep","phraseAddNum"].forEach(id => {
+      document.getElementById(id).oninput = document.getElementById(id).onchange = runGenerator;
+    });
+
+    document.getElementById("btnExportVault").onclick = async () => {
+      const env = await dbGet("vault");
+      if (!env) { showToast("Kein verschlüsselter Tresor vorhanden"); return; }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(env, null, 2)], { type: "application/json" }));
+      a.download = "kryptotresor-pqc-backup.vault.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast("Verschlüsselte .vault.json exportiert");
+    };
+    async function handleVaultImport(replace) {
+      const f = document.getElementById("vaultFileInput").files[0];
+      const pw = document.getElementById("importPw").value;
+      if (!f || !pw) { showToast("Bitte Datei und Backup-Passwort angeben"); return; }
+      try {
+        const dec = await decryptVault(JSON.parse(await f.text()), pw);
+        const incoming = Array.isArray(dec.items) ? dec.items : [];
+        if (replace || !state.unlocked) {
+          state.masterPassword = pw;
+          state.items = incoming;
+          state.pqcKeyPair = dec.pqcKeyPair || state.pqcKeyPair;
+          state.unlocked = true;
+          await saveEncrypted();
+          document.getElementById("backupDialog").close();
+          enterUnlocked();
+          showToast(incoming.length + " Einträge wiederhergestellt");
+        } else {
+          const byId = new Map(state.items.map(x => [x.id, x]));
+          let added = 0;
+          for (const it of incoming) { if (!byId.has(it.id)) { byId.set(it.id, it); added++; } }
+          state.items = [...byId.values()];
+          await saveEncrypted();
+          document.getElementById("backupDialog").close();
+          renderVault();
+          showToast("Merge abgeschlossen: " + added + " neue Einträge");
+        }
+      } catch { showToast("Entschlüsselung fehlgeschlagen — falsches Passwort oder ungültige Datei"); }
+    }
+    document.getElementById("btnImportMerge").onclick = () => handleVaultImport(false);
+    document.getElementById("btnImportReplace").onclick = () => handleVaultImport(true);
+
+    async function init() {
+      const env = await dbGet("vault");
+      state.hasStoredVault = Boolean(env && env.ciphertext);
+      updateLockScreenMode();
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>
