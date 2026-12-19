@@ -230,7 +230,13 @@
     @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){body>header,header.topbar,dialog{background:var(--surface)!important;backdrop-filter:none!important}dialog::backdrop{background:#15121f}}
     @media (prefers-contrast:more){:root{--edge:currentColor;--sub:var(--ink)}button,input,textarea,select{border:1px solid currentColor!important}}
     @media print{dialog{overflow:visible;max-height:none;max-width:none}}
-</style>
+
+    button:disabled{cursor:not-allowed}
+    dialog [role=status].dialog-notice{display:block;position:sticky;top:0;z-index:5;overflow-wrap:anywhere;padding:10px 14px;background:#302651;color:#fff}
+    summary{cursor:pointer;min-height:44px;padding-block:10px}
+    @media(pointer:coarse),(max-width:620px){button:not([data-fid]){min-height:44px}}
+
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -361,7 +367,7 @@
             </div>
           </div>
           <div id="pqcKeyMeta" style="font-size:12.5px;color:var(--sub)"></div>
-          <pre id="myPqcPubOut" class="code-out">Noch kein Schlüsselpaar erzeugt. Klicke auf „Neues Hybrid-Schlüsselpaar erzeugen“ (der private Schlüssel wird AES-256-GCM-verschlüsselt im Tresor gespeichert).</pre>
+          <pre id="myPqcPubOut" tabindex="0" role="region" aria-label="Öffentlicher Hybrid-Schlüssel" class="code-out">Noch kein Schlüsselpaar erzeugt. Klicke auf „Neues Hybrid-Schlüsselpaar erzeugen“ (der private Schlüssel wird AES-256-GCM-verschlüsselt im Tresor gespeichert).</pre>
         </div>
 
         <div class="pqc-grid">
@@ -381,7 +387,8 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="btnPqcEncSecret" class="btn-primary btn-sm">Text PQC-verschlüsseln</button>
-              <button type="button" id="btnPqcEncVault" class="btn-pale btn-sm">Gesamten Tresor als PQC-Backup kapseln</button>
+              <button type="button" id="btnPqcEncVault" class="btn-pale btn-sm">Einträge für Empfänger verschlüsseln</button>
+              <p>Dieses Paket enthält Einträge. Den privaten Empfängerschlüssel separat im verschlüsselten Tresor-Backup sichern. Bereits vorhandene Kennungen werden beim Einlesen übersprungen.</p>
             </div>
             <div>
               <label class="lbl" for="pqcCipherOut">Erzeugtes Hybrid-PQC-Paket (zum Teilen / Speichern)</label>
@@ -549,11 +556,12 @@
       <div class="notice ok">
         Die Backup-Datei enthält ausschließlich PBKDF2-HMAC-SHA-512 (600k) + AES-256-GCM Chiffretext, Salt und IV — niemals Klartext.
       </div>
+      <p>Die lokale Sicherung umfasst Einträge und Schlüsselpaar. Bei Inaktivität sperrt der Tresor automatisch. Konfliktkopien vor dem Schließen des Tabs herunterladen und getrennt prüfen.</p>
       <button type="button" id="btnExportVault" class="btn-primary">Verschlüsselte .vault.json herunterladen</button>
       <hr class="divider">
       <div>
         <strong>Verschlüsselte .vault.json importieren</strong>
-        <input type="file" id="vaultFileInput" accept=".json,.vault.json,application/json" style="margin-top:6px">
+        <input type="file" id="vaultFileInput" aria-label="Verschlüsselte Tresordatei" accept=".json,.vault.json,application/json" style="margin-top:6px">
         <div style="margin-top:8px">
           <label class="lbl" for="importPw">Master-Passwort der Backup-Datei</label>
           <input id="importPw" type="password" placeholder="Passwort der .vault.json...">
@@ -578,6 +586,12 @@
     </div>
   </dialog>
 
+  <aside class="notice" hidden id="vaultConflict" role="alert">
+    <strong>Lokale Änderung nicht gespeichert</strong>
+    <p>Der gespeicherte Tresor bleibt unberührt. Die verschlüsselte Konfliktkopie enthält die Fassung aus diesem Tab. Vor dem Schließen herunterladen und separat öffnen. Auch den aktuellen Bestand sichern, bevor du Einträge übernimmst.</p>
+    <button id="dismissCopy" hidden>Kopie aus diesem Tab entfernen</button>
+    <button id="downloadConflict" class="btn-primary">Verschlüsselte Konfliktkopie herunterladen</button>
+  </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -601,6 +615,15 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     function showToast(msg) {
+      const dialog=document.querySelector("dialog[open]");
+      if(dialog){
+        let box=dialog.querySelector(".dialog-notice");
+        if(!box){
+          box=document.createElement("div");box.className="dialog-notice";box.setAttribute("role","status");dialog.prepend(box)
+        }
+        box.textContent=msg;clearTimeout(box._timer);box._timer=setTimeout(()=>box.remove(),4500)
+      }
+
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
@@ -906,15 +929,32 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     function checkItems(items){
       if(!Array.isArray(items)||items.some(x=>!x||typeof x.id!=="string"||!x.id||typeof x.title!=="string")||new Set(items.map(x=>x.id)).size!==items.length)throw Error("Einträge ungültig");
     }
-    let generation=0, pending=Promise.resolve(), revision;
+    let generation=0, pending=Promise.resolve(), revision,conflictEnvelope=null,conflictExported=false;
+    const notice=document.getElementById("vaultConflict");
+    document.body.prepend(notice);
+    function offerCopy(envelope){
+      document.getElementById("dismissCopy").hidden=true;
+      conflictEnvelope=envelope;conflictExported=false;
+      notice.hidden=false;
+      document.getElementById("btnExportVault").textContent="Verschlüsselte Konfliktkopie herunterladen";
+      if(state.unlocked){
+        for(const d of document.querySelectorAll("dialog[open]"))d.close();
+        renderVault();document.getElementById("downloadConflict").focus()
+      }
+    }
+    window.addEventListener("beforeunload",e=>{
+      if(conflictEnvelope&&!conflictExported){e.preventDefault();e.returnValue=""}
+    });
     function touchActivity() { state.lastActivity = Date.now(); }
     ["click", "keydown", "mousemove"].forEach(ev => window.addEventListener(ev, touchActivity, { passive: true }));
 
     async function saveEncrypted() {
       if (!state.unlocked || !state.masterPassword) return;
       const payload=structuredClone({items:state.items,pqcKeyPair:state.pqcKeyPair}),pw=state.masterPassword;
+      const session=generation;
+      let envelope;
       const save=async()=>{
-        const env=await encryptVault(payload,pw);
+        const env=envelope=await encryptVault(payload,pw);
         const db=await openDB();
         await new Promise((ok,fail)=>{
           const tx=db.transaction("kv","readwrite"),store=tx.objectStore("kv"),get=store.get("vault");
@@ -924,7 +964,12 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
         revision=env.ciphertext;state.hasStoredVault=true;
       };
       pending=pending.then(save,save);
-      try{await pending}catch(e){showToast("Nicht gespeichert. Datei sichern und neu öffnen.");throw e}
+      try{await pending;return generation===session&&state.unlocked}
+      catch{
+        if(envelope)offerCopy(envelope);
+        showToast(envelope?"Nicht gespeichert. Verschlüsselte Konfliktkopie herunterladen.":"Verschlüsselung fehlgeschlagen. Eingabe noch nicht gesichert.");
+        return false
+      }
     }
 
     window.addEventListener("pagehide",()=>lockVault());
@@ -936,7 +981,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       generation++;
       for(const d of document.querySelectorAll("dialog[open]"))d.close();
       for(const el of document.querySelectorAll("textarea,input:not([type=checkbox],[type=range],[type=number])"))el.value="";
-      for(const id of ["entryList","auditList","auditKpis","genOutput","pqcDecryptedOut","pqcKeyMeta","genEntropyText","genStrengthLabel"])document.getElementById(id)?.replaceChildren();
+      for(const id of ["myPqcPubOut","entryList","auditList","auditKpis","genOutput","pqcDecryptedOut","pqcKeyMeta","genEntropyText","genStrengthLabel"])document.getElementById(id)?.replaceChildren();
       document.getElementById("btnPqcMergeDecrypted").hidden=true;
       state.unlocked = false;
       state.masterPassword = null;
@@ -1194,7 +1239,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       const session=generation, pair=await generateHybridKeyPair();
       if(session!==generation||!state.unlocked)return;
       state.pqcKeyPair=pair;
-      await saveEncrypted();
+      if(!await saveEncrypted())return;
       renderPqcView();
       showToast("Hybrid PQC-Schlüsselpaar (ML-KEM-768 + ECDH P-256) erstellt & verschlüsselt gespeichert");
     };
@@ -1271,7 +1316,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       const ids = new Set(state.items.map(x => x.id));
       let added = 0;
       for (const it of state.lastDecryptedItems) { if (it && it.id && !ids.has(it.id)) { state.items.push(it); added++; } }
-      await saveEncrypted();
+      if(!await saveEncrypted())return;
       showToast(added + " neue Einträge aus PQC-Backup übernommen");
     };
 
@@ -1289,7 +1334,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
         state.items = [];
         state.pqcKeyPair = await generateHybridKeyPair();
         state.unlocked = true;
-        await saveEncrypted();
+        if(!await saveEncrypted())return;
         enterUnlocked();
         showToast("Verschlüsselter Tresor erstellt");
       } else {
@@ -1314,7 +1359,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       state.items = makeDemoEntries();
       state.pqcKeyPair = await generateHybridKeyPair();
       state.unlocked = true;
-      await saveEncrypted();
+      if(!await saveEncrypted())return;
       enterUnlocked();
       showToast("Demo-Tresor entschlüsselt (Master-Passwort: demo2026)");
     };
@@ -1346,7 +1391,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       };
       const idx = state.items.findIndex(x => x.id === id);
       if (idx >= 0) state.items[idx] = entry; else state.items.unshift(entry);
-      await saveEncrypted();
+      if(!await saveEncrypted())return;
       document.getElementById("entryDialog").close();
       if (state.view === "audit") renderAudit(); else renderVault();
       showToast("Eintrag AES-256-GCM verschlüsselt gespeichert");
@@ -1354,7 +1399,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     document.getElementById("btnDelEntry").onclick = async () => {
       const id = document.getElementById("enId").value;
       state.items = state.items.filter(x => x.id !== id);
-      await saveEncrypted();
+      if(!await saveEncrypted())return;
       document.getElementById("entryDialog").close();
       if (state.view === "audit") renderAudit(); else renderVault();
       showToast("Eintrag gelöscht");
@@ -1368,16 +1413,26 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       document.getElementById(id).oninput = document.getElementById(id).onchange = runGenerator;
     });
 
-    document.getElementById("btnExportVault").onclick = async () => {
-      await pending;
-      const env = await dbGet("vault");
+    document.getElementById("downloadConflict").onclick=()=>downloadBackup(true);
+    document.getElementById("btnExportVault").onclick=()=>downloadBackup(false);
+    document.getElementById("dismissCopy").onclick=()=>{
+      if(!conflictExported||!confirm("Ist die Konfliktkopie sicher abgelegt? Den Download aus diesem Tab entfernen?"))return;
+      conflictEnvelope=null;notice.hidden=true;
+      document.getElementById("btnExportVault").textContent="Gespeicherten Tresor verschlüsselt herunterladen"
+    };
+    async function downloadBackup(onlyConflict){
+      await pending.catch(()=>{});
+      const conflict=!!conflictEnvelope;
+      if(onlyConflict&&!conflict)return;
+      const env=conflict?conflictEnvelope:await dbGet("vault");
       if (!env) { showToast("Kein verschlüsselter Tresor vorhanden"); return; }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(env, null, 2)], { type: "application/json" }));
-      a.download = "kryptotresor-pqc-backup.vault.json";
+      a.download=conflict?"kryptotresor-konfliktkopie.vault.json":"kryptotresor-pqc-backup.vault.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      showToast("Verschlüsselte .vault.json exportiert");
+      if(conflict){conflictExported=true;document.getElementById("dismissCopy").hidden=false}
+      showToast(conflict?"Download der verschlüsselten Konfliktkopie gestartet. Datei prüfen.":"Verschlüsselte Sicherung angefordert.");
     };
     async function handleVaultImport(replace) {
       const f = document.getElementById("vaultFileInput").files[0];
@@ -1395,7 +1450,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
           state.items = incoming;
           state.pqcKeyPair = dec.pqcKeyPair || null;
           state.unlocked = true;
-          await saveEncrypted();
+          if(!await saveEncrypted())return;
           document.getElementById("backupDialog").close();
           enterUnlocked();
           showToast(incoming.length + " Einträge wiederhergestellt");
@@ -1404,7 +1459,7 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
           let added = 0;
           for (const it of incoming) { if (!byId.has(it.id)) { byId.set(it.id, it); added++; } }
           state.items = [...byId.values()];
-          await saveEncrypted();
+          if(!await saveEncrypted())return;
           document.getElementById("backupDialog").close();
           renderVault();
           showToast("Merge abgeschlossen: " + added + " neue Einträge");
@@ -1432,6 +1487,18 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
         else if(!el.hasAttribute('tabindex')){el.tabIndex=0;el.dataset.keyClick='';}
       }
     };
+    for(const b of document.querySelectorAll("button[data-file]")){
+      const field=document.getElementById(b.dataset.file);
+      b.onclick=()=>{field.value="";field.click()};
+      field.addEventListener("cancel",()=>b.focus())
+    }
+    const hint=e=>{
+      const b=e.target.closest?.("button[aria-label]:not([title])");
+      if(b&&b.innerText.trim().length<4)b.title=b.getAttribute("aria-label")
+    };
+    document.addEventListener("focusin",hint);
+    document.addEventListener("pointerover",hint);
+    document.addEventListener("close",e=>e.target.querySelector?.(".dialog-notice")?.remove(),true);
     prepare(document);
     new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1)))prepare(document)}).observe(document.body,{subtree:true,childList:true});
     document.addEventListener('keydown',e=>{
