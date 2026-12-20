@@ -8,6 +8,14 @@ Bei gleichzeitiger Bearbeitung schützt der Versionsvergleich den neueren gespei
 
 Die Kopieraktionen nennen den kopierten Werttyp. Das zeitversetzte Überschreiben der Zwischenablage kann vom Browser verweigert werden. Der Test verwendet eine simulierte Zwischenablage. Vor dem Löschen des geöffneten Eintrags ist eine Bestätigung erforderlich.
 
+## Browser testen
+
+Wähle oben **Browser testen**. Der Test verwendet neue Testschlüssel und prüft Verschlüsselung, Schlüsselerzeugung und die Rechenfunktion für Einmalcodes. Er öffnet keinen Tresor und verändert die Zwischenablage nicht. Den gesonderten PQC-Selbsttest findest du unter **Teilen und sichern**.
+
+**Bestanden** bedeutet, dass ein kurzer Funktionstest gelungen ist. **Erkannt** bedeutet, dass der Browser die Funktion meldet. Bei Einschränkungen findest du neben dem Ergebnis einen Hinweis. Nach einer Änderung der Einstellungen kannst du **Erneut testen** wählen. Die Speicherprobe nutzt eine eigene temporäre Datenbank.
+
+Mit Node.js und Playwright lässt sich der Dialog in Chromium und WebKit über `node tests/browser-check.cjs` prüfen.
+
 ## Lokal öffnen
 
 Die Datei `index.html` herunterladen und direkt in einem aktuellen Browser öffnen. Für den Start wird kein Server benötigt. Die Browserdaten hängen vom Profil und vom Speicherort ab. Dateistart und Website können getrennte Bestände haben. Vor einem Browserwechsel wichtige Daten separat sichern.
