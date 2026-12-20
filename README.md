@@ -27,3 +27,11 @@ WebMCP ist deaktiviert.
 ## Prüfung und Lizenz
 
 Siehe [lokale Tests](docs/TESTS.md) und [Lizenz](LICENSE).
+
+## Nach einem Tab-Absturz
+
+Öffne dieselbe Seite im selben Browserprofil. Bei einer lokalen HTML-Datei verwende den bisherigen Speicherort. Der Tresor startet gesperrt. Entsperre ihn mit dem Masterpasswort und prüfe den letzten gespeicherten Eintrag. Der Browser bewahrt die verschlüsselten Daten auf. Das Masterpasswort, der entsperrte Zustand und unbestätigte Bearbeitungen werden nicht als unverschlüsselte Rettungskopie abgelegt. Warte vor dem Schließen auf den erfolgreichen Speichervorgang und behalte eine aktuelle verschlüsselte Sicherungsdatei.
+
+## Quellen und Lizenzen
+
+Über **Quellen & Lizenzen** findest du die Lizenztexte auch in der heruntergeladenen HTML-Datei. Das [Quellenverzeichnis](docs/QUELLEN.md) trennt eingebettete Bestandteile, Referenzen, Dienste und Prüfwerkzeuge. Die [Testanleitung](docs/TESTS.md) erklärt die Prüfungen zur Wiederherstellung und zur Offline-Ansicht.
