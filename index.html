@@ -1191,9 +1191,9 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
       weak.forEach(it => findings.push({ sev: "err", title: it.title, msg: "Schwaches Passwort erkannt — mindestens 16 zufällige Zeichen empfohlen.", id: it.id }));
       no2fa.forEach(it => findings.push({ sev: "warn", title: it.title, msg: "Kein TOTP-2FA-Secret hinterlegt.", id: it.id }));
       const box = document.getElementById("auditList");
-      box.innerHTML = findings.length ? findings.map(f =>
-        '<div class="entry-card"><div><strong>' + esc(f.title) + '</strong> <span class="badge ' + f.sev + '">' + (f.sev === "err" ? "Hoch" : "Hinweis") + '</span><div style="font-size:13px;color:var(--sub)">' + esc(f.msg) + '</div></div>' +
-        '<button type="button" class="btn-sm btn-pale" data-fix="' + esc(f.id) + '">Eintrag bearbeiten</button></div>'
+      box.innerHTML = findings.length ? findings.map((f,i) =>
+        '<div class="entry-card"><div><strong>Hinweis '+(i+1)+' · ' + esc(f.title) + '</strong> <span class="badge ' + f.sev + '">' + (f.sev === "err" ? "Hoch" : "Hinweis") + '</span><div style="font-size:13px;color:var(--sub)">' + esc(f.msg) + '</div></div>' +
+        '<button type="button" class="btn-sm btn-pale" data-fix="' + esc(f.id) + '" aria-label="Eintrag bearbeiten · Hinweis '+(i+1)+'">Eintrag bearbeiten</button></div>'
       ).join("") : '<div class="notice ok">Ausgezeichnet! Keine offensichtlichen Passwort-Risiken gefunden.</div>';
       box.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => openEntryModal(b.dataset.fix));
     }
