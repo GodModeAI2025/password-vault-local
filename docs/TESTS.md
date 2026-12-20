@@ -32,3 +32,23 @@ Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tes
 ## Bearbeitungsaktionen den Prüfhinweisen zuordnen
 
 Eine neutrale Nummer ordnet jede Schaltfläche ihrem Hinweis zu. Der Test vergleicht die aufgerufenen Einträge und prüft das Entfernen der Hinweise beim Sperren.
+
+## Wiederherstellung prüfen
+
+Mit Node.js, Playwright und Chromium in einem frischen, isolierten Browserprofil ausführen. `CHROMIUM_PATH` kann auf eine lokale Chrome-Anwendung zeigen. Der Test lädt die echte HTML-Datei über einen abgefangenen Testursprung, betätigt die Bedienelemente, beendet den Renderer über `Page.crash` und öffnet die App in demselben Profil erneut.
+
+```sh
+node tests/session-crash.cjs
+node tests/session-crash.cjs --webkit
+```
+
+Geprüft wird die Wiederherstellung für den gespeicherten Testeintrag. In WebKit wird der Tab geschlossen. Mit der Option `--pages` wird die veröffentlichte Seite abgerufen und mit der lokalen Datei verglichen. Die Probe entsperrt die zuvor gesperrte Testfassung erneut und sucht ausschließlich in ihrem Testprofil nach versehentlich unverschlüsselt abgelegten Prüfwerten.
+
+## Quellen und Lizenztexte prüfen
+
+Die beiden folgenden Läufe öffnen die Offline-Ansicht mit Touch beziehungsweise Tastatur, vergleichen die aufgeklappten Texte mit den Projektdateien und prüfen Escape, Fokusrückkehr und Linkziel. Das externe Ziel wird lokal abgefangen. Mit `--pages` als letztem Argument prüft der Test die öffentliche Seite und vergleicht die HTML-Datei byteweise.
+
+```sh
+node tests/licenses.cjs chromium
+node tests/licenses.cjs webkit
+```

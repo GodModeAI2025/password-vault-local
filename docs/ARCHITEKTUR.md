@@ -22,3 +22,7 @@
 
 ## 3. Zero-Network-Garantie
 Keine externen Skripte, keine Netzwerkaufrufe (`fetch` / `WebSocket` / `WebRTC` existieren nicht).
+
+## Verhalten nach Verlust des Tabs
+
+Beim Neustart liest die Seite die verschlüsselte Fassung und verlangt erneut das Masterpasswort. Es gibt keinen zusätzlichen Klartext-Zwischenspeicher. Ein noch unbestätigter Bearbeitungsentwurf und ein noch nicht abgeschlossener Schreibvorgang können beim Verlust des Tabs fehlen. Die Wiederherstellungsprobe prüft das Verhalten im Browser. Sie ist kein kryptografisches Audit.
