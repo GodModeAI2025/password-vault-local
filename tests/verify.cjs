@@ -120,6 +120,26 @@ async function main(engine){
  assert.ok(await target.evaluate(()=>testApi.state.items.some(x=>x.title==='SYNTHETIC_B'&&x.password==='SYNTHETIC_B-secret')&&!testApi.state.items.some(x=>x.title==='SYNTHETIC_A')))
  await p.reload();await p.fill('#masterPw','demo2026');await p.click('#btnUnlockSubmit');await p.waitForSelector('#btnLockNow')
  assert.ok(await p.evaluate(()=>testApi.state.items.some(x=>x.title==='SYNTHETIC_A')&&!testApi.state.items.some(x=>x.title==='SYNTHETIC_B')))
+ {
+  const screen=await page()
+  await screen.setViewportSize({width:320,height:800})
+  await screen.click('#btnStartDemo')
+  await screen.click('[data-view=audit]')
+  const fixes=screen.locator('[data-fix]')
+  assert.ok(await fixes.count()>=3)
+  for(let i=0;i<await fixes.count();i++){
+   const target=screen.getByRole('button',{name:'Eintrag bearbeiten · Hinweis '+(i+1),exact:true})
+   assert.equal(await target.count(),1)
+   const id=await fixes.nth(i).getAttribute('data-fix')
+   await target.press('Enter')
+   assert.equal(await screen.inputValue('#enId'),id)
+   await screen.keyboard.press('Escape')
+  }
+  await screen.click('#btnLockNow')
+  assert.equal(await fixes.count(),0)
+  assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+  await screen.context().close()
+ }
  assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
  console.log(engine,'OK')
  }finally{await browser.close()}
