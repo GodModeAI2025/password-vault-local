@@ -665,11 +665,11 @@ footer.legal #sourceOpen{color:var(--ink)}
       <div class="row">
         <div>
           <label class="lbl" for="enUser">Benutzername / E-Mail</label>
-          <input id="enUser" type="text" placeholder="name@beispiel.de">
+          <input id="enUser" type="text" placeholder="name@betrieb.example">
         </div>
         <div>
           <label class="lbl" for="enUrl">URL / Dienst</label>
-          <input id="enUrl" type="text" placeholder="https://portal.beispiel.de">
+          <input id="enUrl" type="text" placeholder="https://portal.betrieb.example">
         </div>
       </div>
       <div>
@@ -1051,11 +1051,11 @@ var Noble=(()=>{var dt=Object.defineProperty;var ee=Object.getOwnPropertyDescrip
     function makeDemoEntries() {
       const now = new Date().toISOString();
       return [
-        { id: "e-1", title: "Firmen-Admin-Portal", category: "login", username: "m.zimmermann@beispiel-firma.de", url: "https://admin.beispiel-firma.de", password: "K9#vP4!mX2@qL8&rT5wN", totpSecret: "JBSWY3DPEHPK3PXP", notes: "Hardware-Backup-Code im Safe", updatedAt: now },
-        { id: "e-2", title: "Git-Repository Server", category: "login", username: "mark-dev", url: "https://git.intern.local", password: "Alpen-Komet-Falke-Granit-42", totpSecret: "GEZDGNBVGY3TQOJQ", notes: "SSH-Key Ed25519 zusätzlich hinterlegt", updatedAt: now },
-        { id: "e-3", title: "Produktions-API-Schlüssel", category: "api", username: "service-prod-eu", url: "https://api.intern.local/v2", password: "DEMO-KEY-9f8e7d6c5b4a3210fedcba987654", totpSecret: "", notes: "Rotation geplant: Q2 2027", updatedAt: now },
-        { id: "e-4", title: "Altes Test-System (Audit-Beispiel)", category: "login", username: "testadmin", url: "https://staging.intern.local", password: "Sommer2024!", totpSecret: "", notes: "Absichtlich schwaches Passwort für Sicherheits-Audit", updatedAt: now },
-        { id: "e-5", title: "Zweites Test-Portal (Wiederverwendung)", category: "login", username: "qa-user", url: "https://qa.intern.local", password: "Sommer2024!", totpSecret: "", notes: "Demonstrations-Eintrag für Duplikat-Erkennung", updatedAt: now },
+        { id: "e-1", title: "Firmen-Admin-Portal", category: "login", username: "demo@betrieb.example", url: "https://admin.betrieb.example", password: "K9#vP4!mX2@qL8&rT5wN", totpSecret: "JBSWY3DPEHPK3PXP", notes: "Hardware-Backup-Code im Safe", updatedAt: now },
+        { id: "e-2", title: "Git-Repository Server", category: "login", username: "demo-dev", url: "https://git.intern.example", password: "Alpen-Komet-Falke-Granit-42", totpSecret: "GEZDGNBVGY3TQOJQ", notes: "SSH-Key Ed25519 zusätzlich hinterlegt", updatedAt: now },
+        { id: "e-3", title: "Produktions-API-Schlüssel", category: "api", username: "service-prod-eu", url: "https://api.intern.example/v2", password: "DEMO-KEY-9f8e7d6c5b4a3210fedcba987654", totpSecret: "", notes: "Rotation geplant: Q2 2027", updatedAt: now },
+        { id: "e-4", title: "Altes Test-System (Audit-Beispiel)", category: "login", username: "testadmin", url: "https://staging.intern.example", password: "Sommer2024!", totpSecret: "", notes: "Absichtlich schwaches Passwort für Sicherheits-Audit", updatedAt: now },
+        { id: "e-5", title: "Zweites Test-Portal (Wiederverwendung)", category: "login", username: "qa-user", url: "https://qa.intern.example", password: "Sommer2024!", totpSecret: "", notes: "Demonstrations-Eintrag für Duplikat-Erkennung", updatedAt: now },
         { id: "e-6", title: "Notfall-Wiederherstellungsnotiz", category: "note", username: "", url: "", password: "PIN-Tresor-Büro: 849201", totpSecret: "", notes: "Verschlüsselte Notiz für Offline-Aufbewahrung.", updatedAt: now }
       ];
     }
