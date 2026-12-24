@@ -12,3 +12,9 @@
 ## Phase 3: UI „Post-Quantum Teilen & Backup“ & Verifikation
 - Neuer Tab mit Schlüsselpaar-Verwaltung (privat verschlüsselt im Tresor gespeichert), Verschlüsselungs-/Entschlüsselungs-Konsole für Einzelgeheimnisse & Komplett-Backups sowie Live-PQC-Selbsttest.
 - Node.js-Verifikation von `SHA3-256`-Testvektor und `ML-KEM-768`-Roundtrips.
+
+## Phase 4: Unterschriebene Pakete
+- Baustein `signatur` (`ML-DSA-65` + `Ed25519`) unverändert einbetten. CSP und Verschlüsselungsverfahren bleiben.
+- Unterschrift im verschlüsselten Inhalt über Einträge, Zeitpunkt, Empfängerschlüssel und festen Zweck. Geprüft werden dieselben Bytes, die danach gelesen werden.
+- Unterschriftsschlüssel und Kontakte im Schlüsselpaar des Tresors ablegen, damit ältere Fassungen sie beim Speichern behalten.
+- Fingerabdruck auf alle Teile des öffentlichen Schlüssels ausweiten.

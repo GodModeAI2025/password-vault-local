@@ -10,10 +10,13 @@ Der eigene Anwendungscode steht unter der [MIT-Lizenz](../LICENSE). Copyright (c
 
 | Quelle | Lizenz | Verwendung |
 | --- | --- | --- |
-| [@noble/post-quantum 0.8.0](https://github.com/paulmillr/noble-post-quantum) | MIT | Paul Miller. ML-KEM für den lokalen Schlüsselaustausch. |
-| [@noble/hashes 2.5.0](https://github.com/paulmillr/noble-hashes) | MIT | Paul Miller. Hashfunktionen für die eingebettete Bibliothek. |
+| [@noble/post-quantum 0.8.0](https://github.com/paulmillr/noble-post-quantum) | MIT | Paul Miller. ML-KEM für den lokalen Schlüsselaustausch und ML-DSA für Unterschriften. |
+| [@noble/hashes 2.5.0](https://github.com/paulmillr/noble-hashes) | MIT | Paul Miller. Hashfunktionen für die eingebetteten Bibliotheken. |
+| [@noble/curves 2.5.0](https://github.com/paulmillr/noble-curves) | MIT | Paul Miller. Ed25519 für Unterschriften. |
 
-Die [beiden MIT-Texte](NOBLE-LIZENZEN.txt) stehen auch im Quelltext des eingebetteten Moduls und in der Offline-Ansicht.
+Die [drei MIT-Texte](NOBLE-LIZENZEN.txt) stehen auch im Quelltext der eingebetteten Module und in der Offline-Ansicht.
+
+Der Baustein für Unterschriften (`signatur.min.js`) ist wortgleich eingebettet. Seine SHA-256-Prüfsumme lautet `b3fe38a077151ace57e468267e3ea88c4dd31efc107a819a41939c5ad332526e`. `tests/signatur.cjs` vergleicht sie.
 
 ## Zeichen und externe Dienste
 
@@ -31,6 +34,8 @@ Die folgenden Projekte dienen als Referenzen für Aufbau, Gestaltung und Prüfun
 Technische und fachliche Referenzen. Die Links führen zu den jeweiligen Herausgebern. Die Dokumente und ihre Originaltexte sind keine mitgelieferten Bibliotheken.
 
 - [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)
+- [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+- [Ed25519 · RFC 8032](https://www.rfc-editor.org/rfc/rfc8032)
 - [Web Cryptography API](https://www.w3.org/TR/WebCryptoAPI/)
 - [TOTP · RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)
 
