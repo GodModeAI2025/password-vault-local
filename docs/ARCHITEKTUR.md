@@ -25,4 +25,4 @@ Keine externen Skripte, keine Netzwerkaufrufe (`fetch` / `WebSocket` / `WebRTC` 
 
 ## Verhalten nach Verlust des Tabs
 
-Beim Neustart liest die Seite die verschlüsselte Fassung und verlangt erneut das Masterpasswort. Es gibt keinen zusätzlichen Klartext-Zwischenspeicher. Ein noch unbestätigter Bearbeitungsentwurf und ein noch nicht abgeschlossener Schreibvorgang können beim Verlust des Tabs fehlen. Die Wiederherstellungsprobe prüft das Verhalten im Browser. Sie ist kein kryptografisches Audit.
+Beim Neustart liest die Seite die verschlüsselte Fassung und verlangt erneut das Masterpasswort. Die App legt keinen Klartext-Zwischenspeicher an. Damit auch der Browser keinen anlegt, trägt jedes Feld mit Tresorinhalt `autocomplete="off"`. Am Formular allein genügt das nicht, denn Firefox beachtet es dort bei `textarea` und `select` nicht. Neue Felder brauchen das Attribut ebenfalls. Ein noch unbestätigter Bearbeitungsentwurf und ein noch nicht abgeschlossener Schreibvorgang können beim Verlust des Tabs fehlen. Die Wiederherstellungsprobe prüft das Verhalten im Browser. Sie ist kein kryptografisches Audit.

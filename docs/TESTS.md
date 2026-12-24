@@ -42,7 +42,18 @@ node tests/session-crash.cjs
 node tests/session-crash.cjs --webkit
 ```
 
-Geprüft wird die Wiederherstellung für den gespeicherten Testeintrag. In WebKit wird der Tab geschlossen. Mit der Option `--pages` wird die veröffentlichte Seite abgerufen und mit der lokalen Datei verglichen. Die Probe entsperrt die zuvor gesperrte Testfassung erneut und sucht ausschließlich in ihrem Testprofil nach versehentlich unverschlüsselt abgelegten Prüfwerten.
+Geprüft wird die Wiederherstellung für den gespeicherten Testeintrag. In WebKit wird der Tab geschlossen. Mit der Option `--pages` wird die veröffentlichte Seite abgerufen und mit der lokalen Datei verglichen. Die Probe entsperrt die zuvor gesperrte Testfassung erneut und sucht in localStorage, sessionStorage und IndexedDB des Testprofils nach unverschlüsselten Prüfwerten. Was der Browser selbst auf die Festplatte schreibt, prüft `tests/eingaben.cjs`.
+
+## Feldinhalte im Browserprofil suchen
+
+```sh
+node tests/eingaben.cjs
+node tests/eingaben.cjs firefox
+```
+
+Der Test startet nacheinander Firefox aus Playwright und das installierte Chrome, beide ohne sichtbares Fenster und mit frischem Profil. Firefox braucht gut drei Minuten, Chrome knapp eine. Die App läuft dabei unter einer abgefangenen https-Adresse, weil Chrome bei einer lokal geöffneten Datei keine Formularvorschläge anlegt. In allen Ansichten und Dialogen muss jedes Feld mit Tresorinhalt selbst `autocomplete="off"` tragen, Felder mit Geheimnissen zusätzlich `spellcheck="false"`. Danach öffnet der Test einen vorhandenen Eintrag, ohne zu tippen, füllt die übrigen Felder aus, speichert einen neuen Eintrag, sperrt und beendet den Browser. Nach jedem Schritt sucht er die Prüfwerte in allen Dateien des Profils, also auch in den Formularvorschlägen und in den gepackten Sitzungsdateien von Firefox.
+
+Als Gegenprobe steht in einem zweiten Tab ein Feld ohne Schutz. Erst wenn dessen Inhalt im Profil auftaucht, zählt ein leeres Suchergebnis. In Firefox reicht das allein nicht, dort muss der Tab der App vorher lange genug vorn stehen. Bei der ungeschützten Fassung `8c83ad0` fehlten getippte Werte nach 6 Sekunden in den Sitzungsdateien, nach 20 Sekunden standen sie darin. Deshalb wartet der Test in Firefox vor jeder Suche 20 Sekunden. Das mit Playwright gelieferte Chromium ohne Fenster schreibt keine Sitzungsdateien, deshalb braucht der Test Chrome. Auch WebKit von Playwright schreibt keine. Safari ist damit nicht geprüft.
 
 ## Quellen und Lizenztexte prüfen
 
