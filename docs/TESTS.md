@@ -13,7 +13,7 @@
 
 ## Standardbibliothek für ML-KEM einsetzen und Sperre härten
 
-Die lokale Datei enthält @noble/post-quantum 0.8.0 und @noble/hashes 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Einen öffentlichen Schlüssel vollständig abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
+Die lokale Datei enthält @noble/post-quantum 0.8.0, @noble/hashes 2.5.0 und @noble/curves 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Den Fingerabdruck eines öffentlichen Schlüssels über einen zweiten Weg abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
 
 Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tests/verify.cjs im Projektordner ausführen. Die Prüfung verwendet eine temporäre Kopie mit lokalem Testzugriff, getrennte Browserkontexte und synthetische Daten. Die Auswahl in tests/fips203.json enthält je den ersten ML-KEM-768-Fall aus NIST ACVP-Server gen-val/json-files/ML-KEM-{keyGen,encapDecap}-FIPS203/internalProjection.json. Die Prüfung ersetzt keine Abnahme auf physischen Geräten.
 
@@ -32,6 +32,37 @@ Mit Node.js und Playwright, installierten Browsern Chromium und WebKit, node tes
 ## Bearbeitungsaktionen den Prüfhinweisen zuordnen
 
 Eine neutrale Nummer ordnet jede Schaltfläche ihrem Hinweis zu. Der Test vergleicht die aufgerufenen Einträge und prüft das Entfernen der Hinweise beim Sperren.
+
+## Unterschriebene Pakete prüfen
+
+```sh
+node tests/signatur.cjs chromium
+node tests/signatur.cjs webkit
+node tests/signatur.cjs firefox
+node tests/signatur.cjs webkit file faelle
+```
+
+Je Browser dauert das vier bis acht Minuten. Adresse (`file`, `http`) und Teil (`ablauf`, `faelle`) lassen sich einzeln wählen, dann dauert ein Lauf höchstens zweieinhalb Minuten. Ohne Argument laufen Chromium und WebKit nacheinander. Jeder Lauf öffnet die App als Datei und unter `http://localhost`. Die Adresse wird im Test abgefangen, es startet kein Server. Getrennte Tresore tauschen Pakete aus. Geprüft wird:
+
+- Ohne Unterschriftsschlüssel haben Tresor, öffentlicher Schlüssel und Paket genau die bisherigen Felder.
+- Schlüssel erzeugen, weitergeben, Kontakt ohne und mit Vergleich, Übernahme, Sperren, Neuladen, Sicherung einspielen, Schlüssel ersetzen und entfernen.
+- Drei Fenster mit demselben Tresor: Scheitert das Speichern beim Erzeugen, Ersetzen oder Entfernen eines Schlüssels oder bei einem Kontakt, passen Anzeige, Schlüsseldatei und Paket weiter zusammen, auch nach einem Doppelklick. Die Konfliktkopie enthält den neuen Schlüssel.
+- Tresor ersetzen, während ein Paket angezeigt wird: Inhalt, Herkunft und Knopf zum Übernehmen verschwinden gemeinsam.
+- Der geheime Teil steht weder in den Browserspeichern noch in der Anzeige oder im Export.
+- Angriffe: Inhalt, Zeitpunkt (auch als Zahl oder Liste), Art, beide Teile der Unterschrift, Prüfschlüssel und Zweck einzeln verändert, Unterschrift ganz oder teilweise entfernt, mit fremdem Schlüssel neu unterschrieben, dasselbe Paket zweimal eingelesen, an eine dritte Person weitergereicht, fremder Prüfschlüssel als eigener ausgegeben. Der gespeicherte Tresor bleibt beim Entschlüsseln in jedem Fall unverändert.
+- `tests/altbestand.json` enthält Tresor, öffentlichen Schlüssel und Pakete aus der Fassung `8c83ad0`. Sie öffnen weiterhin und tragen den Hinweis „Ohne Unterschrift“.
+
+Der Teil `faelle` prüft Fehlerfälle. Jeder Fall hat einen eigenen Tresor:
+
+- Doppeltipp bei 390 × 640 auf die drei Knöpfe, die den Kontaktdialog öffnen. Der zweite Tipp trifft den Haken oder „Kontakt löschen“ und bewirkt nichts. Zur Kontrolle reagiert dieselbe Stelle nach einer halben Sekunde. In Firefox sind es Mausklicks.
+- Haken ändern, schließen, löschen oder einen zweiten Kontakt öffnen, während gespeichert wird. Gespeichert ist, was beim Absenden zu sehen war, oder nach dem Schließen nichts.
+- Paket erzeugen und eigenen Schlüssel einfügen, während ein neuer Unterschriftsschlüssel gespeichert wird und das Speichern scheitert. Beides verwendet den neuen Schlüssel nicht.
+- Tastatur während des Speicherns: „Schließen“ bleibt erreichbar, danach liegt der Fokus auf der Kontaktliste. Eine abgebrochene Dateiauswahl (nachgestelltes `cancel`) lässt den Sicherungsdialog offen.
+- Zwei Pakete kurz nacheinander, das zweite beschädigt oder ungültig. Die Unterschrift des ersten steht nie beim zweiten.
+- Kontakt in einem zweiten Fenster gelöscht. Das erste nennt ihn nicht mehr als Absender und setzt ihn nicht mehr als Empfänger ein.
+- Unbekannte Kategorien, nachgeahmte Prüfvermerke mit Umkehrzeichen in Titel, Benutzername, URL und Notizen bei 320 Pixel Breite, Richtungszeichen im Kontaktnamen.
+
+Die Prüfsumme des eingebetteten Bausteins wird mitgeprüft. Die Prüfung ist kein kryptografisches Audit.
 
 ## Wiederherstellung prüfen
 

@@ -1,6 +1,6 @@
 # KryptoTresor PQC
 
-Die lokale Datei enthält @noble/post-quantum 0.8.0 und @noble/hashes 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Einen öffentlichen Schlüssel vollständig abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
+Die lokale Datei enthält @noble/post-quantum 0.8.0, @noble/hashes 2.5.0 und @noble/curves 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Den Fingerabdruck eines öffentlichen Schlüssels über einen zweiten Weg abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
 
 ## Reste aus früheren Fassungen löschen
 
@@ -18,9 +18,41 @@ Hast du Geheimnisse in einem fremden oder gemeinsam genutzten Browserprofil eing
 
 ## Bedienung
 
-Bei gleichzeitiger Bearbeitung schützt der Versionsvergleich den neueren gespeicherten Bestand. Die verschlüsselte Konfliktkopie vor dem Schließen herunterladen und in einem separaten Profil prüfen. Lokale Backups enthalten das Schlüsselpaar. Hybridpakete für Empfänger enthalten Einträge und benötigen die getrennte Sicherung des privaten Schlüssels. Manuelle Sperre und automatische Inaktivitätssperre bleiben aktiv. Die Bedienung mit Tastatur und kleinen Bildschirmen wird durch angepasste Beschriftungen und Rückmeldungen unterstützt.
+Bei gleichzeitiger Bearbeitung schützt der Versionsvergleich den neueren gespeicherten Bestand. Die verschlüsselte Konfliktkopie vor dem Schließen herunterladen und in einem separaten Profil prüfen. Lokale Backups enthalten das Schlüsselpaar, den Unterschriftsschlüssel und die Kontakte. Beim Zusammenführen kommen nur Einträge dazu. Hybridpakete für Empfänger enthalten Einträge und benötigen die getrennte Sicherung des privaten Schlüssels. Manuelle Sperre und automatische Inaktivitätssperre bleiben aktiv. Die Bedienung mit Tastatur und kleinen Bildschirmen wird durch angepasste Beschriftungen und Rückmeldungen unterstützt.
 
 Die Kopieraktionen nennen den kopierten Werttyp. Das zeitversetzte Überschreiben der Zwischenablage kann vom Browser verweigert werden. Der Test verwendet eine simulierte Zwischenablage. Vor dem Löschen des geöffneten Eintrags ist eine Bestätigung erforderlich.
+
+## Absender geteilter Pakete nachweisen
+
+Pakete lassen sich auf Wunsch unterschreiben. Ab Werk ist das aus, und ohne eigenen Unterschriftsschlüssel haben Pakete dieselben Felder wie vorher. Der Tresor auch, solange du keinen Kontakt speicherst.
+
+1. Unter **Teilen und sichern** den Knopf **Unterschriftsschlüssel erzeugen** wählen. Der geheime Teil liegt nur im verschlüsselten Tresor.
+2. Den öffentlichen Schlüssel neu weitergeben. Er enthält jetzt auch den Teil zum Prüfen der Unterschrift, und der Fingerabdruck hat sich geändert. Kontakte, die ihn schon verglichen haben, müssen das erneut tun. Der Dateiname der exportierten Schlüsseldatei enthält dann den neuen Fingerabdruck.
+3. Neue Pakete werden unterschrieben, solange der Haken **Mit meinem Unterschriftsschlüssel unterschreiben** gesetzt ist.
+
+Wer Pakete empfängt, fügt den öffentlichen Schlüssel der Person unter 2 ein und wählt **Als Kontakt speichern**. Den Namen vergibst du selbst. Der Kontakt gilt erst als bekannt, wenn du den Fingerabdruck über einen zweiten Weg verglichen und den Haken gesetzt hast. Nimm dafür nicht den Weg, auf dem der Schlüssel gekommen ist. Der Fingerabdruck umfasst ML-KEM, ECDH und den Unterschriftsschlüssel. Das Feld `fingerprint` in der Schlüsseldatei gilt nur für den ML-KEM-Teil und taugt nicht zum Vergleich. Zum Vergleichen brauchen beide Seiten diese Fassung der App, ältere zeigen nur den kurzen Wert. Solange du keinen Unterschriftsschlüssel hast, steht er zur Zuordnung neben deinem Fingerabdruck.
+
+Der Kontaktdialog nimmt in der ersten halben Sekunde nichts an, damit ein Doppeltipp keinen Haken setzt. **Schließen** geht immer. Schließt du ihn, während noch gespeichert wird, meldet die App **Abgebrochen** und der bisherige Stand bleibt. Richtungszeichen, die den folgenden Text umdrehen würden, entfernt die App beim Speichern aus dem Namen.
+
+Beim Entschlüsseln steht über dem Inhalt, woher das Paket kommt:
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| Unterschrift gültig. Absender ist dein Kontakt „…“ | Der Fingerabdruck dieses Kontakts wurde verglichen. Der Name stammt aus deiner Liste. |
+| Unterschrift gültig, Schlüssel unbekannt | Der Inhalt ist unverändert. Wem der Schlüssel gehört, klärt erst der Vergleich des angezeigten Fingerabdrucks. |
+| Unterschrift gültig, Schlüssel nicht geprüft | Ein anderes Fenster hat den Tresor geändert, der Kontakt kann dort gelöscht sein. Tresor sperren, entsperren und das Paket noch einmal öffnen. |
+| Ohne Unterschrift | Das Paket weist keinen Absender nach. Das gilt auch für alle älteren Pakete. |
+| Unterschrift ungültig | Das Paket wurde verändert, war für jemand anderen bestimmt oder die Unterschrift fehlt teilweise. Es wird abgewiesen. |
+
+Alte öffentliche Schlüssel ohne Unterschriftsteil bleiben als Empfänger und als Kontakt gültig. Ältere Fassungen der App lesen unterschriebene Pakete weiterhin, zeigen die Unterschrift aber nicht an. Wechselst du das Empfängerpaar oder den Unterschriftsschlüssel, ändert sich der Fingerabdruck und Kontakte müssen erneut vergleichen. Erzeugst du in einer älteren Fassung ein neues Schlüsselpaar, gehen Unterschriftsschlüssel und Kontakte verloren. Vorher eine Sicherung anlegen.
+
+Meldet die App beim Ändern von Schlüsseln oder Kontakten **Nicht gespeichert**, gilt weiter der bisherige Stand. Die Änderung steckt dann nur in der Konfliktkopie. Ersetzt du den ganzen Tresor durch eine Sicherung, wird ein gerade angezeigtes Paket geschlossen.
+
+Ein neuer Schlüssel gilt erst, wenn er gespeichert ist. Bis dahin reagieren die Knöpfe unter **Teilen und sichern** nur mit dem Hinweis, kurz zu warten.
+
+Prüfe die Herkunft vor dem Zusammenführen. Im Tresor steht danach nicht mehr, aus welchem Paket ein Eintrag stammt. Titel und alle übrigen Angaben hat der Absender geschrieben, auch wenn ein Titel wie eine Meldung der App klingt. Deshalb stehen Titel, Benutzername, URL, Passwort und Notizen im Tresor beschriftet in einem Rahmen, die Titel auch unter **Einträge prüfen**, ebenso die Namen der Kontakte. Kennt die App eine Kategorie nicht, zeigt sie **Andere Kategorie**.
+
+Die Unterschrift belegt den verwendeten Schlüssel, nicht die Person. Sie ist keine qualifizierte elektronische Signatur. Der Zeitpunkt stammt von der Uhr des Absenders. Hat jemand Zugriff auf den entsperrten Tresor, kann er in deinem Namen unterschreiben.
 
 ## Browser testen
 
