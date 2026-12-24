@@ -42,7 +42,7 @@ node tests/signatur.cjs firefox
 node tests/signatur.cjs webkit file faelle
 ```
 
-Je Browser dauert das etwa vier Minuten. Adresse (`file`, `http`) und Teil (`ablauf`, `faelle`) lassen sich einzeln wählen, dann bleibt jeder Lauf unter zwei Minuten. Ohne Argument laufen Chromium und WebKit nacheinander. Jeder Lauf öffnet die App als Datei und unter `http://localhost`. Die Adresse wird im Test abgefangen, es startet kein Server. Getrennte Tresore tauschen Pakete aus. Geprüft wird:
+Je Browser dauert das vier bis acht Minuten. Adresse (`file`, `http`) und Teil (`ablauf`, `faelle`) lassen sich einzeln wählen, dann dauert ein Lauf höchstens zweieinhalb Minuten. Ohne Argument laufen Chromium und WebKit nacheinander. Jeder Lauf öffnet die App als Datei und unter `http://localhost`. Die Adresse wird im Test abgefangen, es startet kein Server. Getrennte Tresore tauschen Pakete aus. Geprüft wird:
 
 - Ohne Unterschriftsschlüssel haben Tresor, öffentlicher Schlüssel und Paket genau die bisherigen Felder.
 - Schlüssel erzeugen, weitergeben, Kontakt ohne und mit Vergleich, Übernahme, Sperren, Neuladen, Sicherung einspielen, Schlüssel ersetzen und entfernen.
@@ -52,7 +52,7 @@ Je Browser dauert das etwa vier Minuten. Adresse (`file`, `http`) und Teil (`abl
 - Angriffe: Inhalt, Zeitpunkt (auch als Zahl oder Liste), Art, beide Teile der Unterschrift, Prüfschlüssel und Zweck einzeln verändert, Unterschrift ganz oder teilweise entfernt, mit fremdem Schlüssel neu unterschrieben, dasselbe Paket zweimal eingelesen, an eine dritte Person weitergereicht, fremder Prüfschlüssel als eigener ausgegeben. Der gespeicherte Tresor bleibt beim Entschlüsseln in jedem Fall unverändert.
 - `tests/altbestand.json` enthält Tresor, öffentlichen Schlüssel und Pakete aus der Fassung `8c83ad0`. Sie öffnen weiterhin und tragen den Hinweis „Ohne Unterschrift“.
 
-Der Teil `faelle` prüft Fehler, die eine zweite Durchsicht gefunden hat. Jeder Fall hat einen eigenen Tresor:
+Der Teil `faelle` prüft Fehlerfälle. Jeder Fall hat einen eigenen Tresor:
 
 - Doppeltipp bei 390 × 640 auf die drei Knöpfe, die den Kontaktdialog öffnen. Der zweite Tipp trifft den Haken oder „Kontakt löschen“ und bewirkt nichts. Zur Kontrolle reagiert dieselbe Stelle nach einer halben Sekunde. In Firefox sind es Mausklicks.
 - Haken ändern, schließen, löschen oder einen zweiten Kontakt öffnen, während gespeichert wird. Gespeichert ist, was beim Absenden zu sehen war, oder nach dem Schließen nichts.

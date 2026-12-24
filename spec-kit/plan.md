@@ -1,6 +1,6 @@
 # Technischer Umsetzungsplan — KryptoTresor PQC
 
-## Phase 1: Symmetrische Quantenresistenz (At Rest)
+## Phase 1: Symmetrische Verschlüsselung (At Rest)
 - Upgrade der KDF auf `PBKDF2-HMAC-SHA-512` mit **600.000 Iterationen** (abwärtskompatibel beim Lesen alter Envelopes über das gespeicherte `hash`-/`iterations`-Feld).
 - `AES-256-GCM` mit 16-Byte-Salt und 12-Byte-IV pro Speichervorgang.
 

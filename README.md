@@ -24,7 +24,7 @@ Die Kopieraktionen nennen den kopierten Werttyp. Das zeitversetzte Überschreibe
 
 ## Absender geteilter Pakete nachweisen
 
-Pakete lassen sich auf Wunsch unterschreiben. Ab Werk ist das aus, und ohne eigenen Unterschriftsschlüssel haben Pakete und Tresor dieselben Felder wie vorher.
+Pakete lassen sich auf Wunsch unterschreiben. Ab Werk ist das aus, und ohne eigenen Unterschriftsschlüssel haben Pakete dieselben Felder wie vorher. Der Tresor auch, solange du keinen Kontakt speicherst.
 
 1. Unter **Teilen und sichern** den Knopf **Unterschriftsschlüssel erzeugen** wählen. Der geheime Teil liegt nur im verschlüsselten Tresor.
 2. Den öffentlichen Schlüssel neu weitergeben. Er enthält jetzt auch den Teil zum Prüfen der Unterschrift, und der Fingerabdruck hat sich geändert. Kontakte, die ihn schon verglichen haben, müssen das erneut tun. Der Dateiname der exportierten Schlüsseldatei enthält dann den neuen Fingerabdruck.
