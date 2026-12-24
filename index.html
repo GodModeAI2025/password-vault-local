@@ -485,7 +485,7 @@ footer.legal #sourceOpen{color:var(--ink)}
 
         <section class="stack">
           <div class="card" style="padding:12px 16px">
-            <input id="vaultSearch" type="text" placeholder="Tresor durchsuchen (Titel, Benutzername, URL, Notizen)...">
+            <input id="vaultSearch" type="text" autocomplete="off" placeholder="Tresor durchsuchen (Titel, Benutzername, URL, Notizen)...">
           </div>
           <div class="entry-list" id="entryList"></div>
         </section>
@@ -529,11 +529,11 @@ footer.legal #sourceOpen{color:var(--ink)}
                 <label class="lbl" for="pqcRecipientPub">Öffentlicher Schlüssel des Empfängers (JSON)</label>
                 <button type="button" id="btnUseOwnPub" class="btn-sm" style="margin-bottom:4px">Eigenen öffentlichen Schlüssel einfügen</button>
               </div>
-              <textarea id="pqcRecipientPub" class="mono" rows="4" placeholder='{"suite":"ML-KEM-768+ECDH-P256",...}'></textarea>
+              <textarea id="pqcRecipientPub" class="mono" rows="4" autocomplete="off" placeholder='{"suite":"ML-KEM-768+ECDH-P256",...}'></textarea>
             </div>
             <div>
               <label class="lbl" for="pqcPlainInput">Geheimnis / Nachricht (oder unten kompletten Tresor wählen)</label>
-              <textarea id="pqcPlainInput" rows="3" placeholder="Geheime Zugangsdaten, API-Schlüssel oder Notiz..."></textarea>
+              <textarea id="pqcPlainInput" rows="3" autocomplete="off" spellcheck="false" placeholder="Geheime Zugangsdaten, API-Schlüssel oder Notiz..."></textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="btnPqcEncSecret" class="btn-primary btn-sm">Text PQC-verschlüsseln</button>
@@ -542,7 +542,7 @@ footer.legal #sourceOpen{color:var(--ink)}
             </div>
             <div>
               <label class="lbl" for="pqcCipherOut">Erzeugtes Hybrid-PQC-Paket (zum Teilen / Speichern)</label>
-              <textarea id="pqcCipherOut" class="mono" rows="5" readonly placeholder="Verschlüsseltes Hybrid-Paket erscheint hier..."></textarea>
+              <textarea id="pqcCipherOut" class="mono" rows="5" readonly autocomplete="off" placeholder="Verschlüsseltes Hybrid-Paket erscheint hier..."></textarea>
             </div>
             <div style="display:flex;gap:8px">
               <button type="button" id="btnCopyPqcPkg" class="btn-sm btn-pale">Paket kopieren</button>
@@ -556,7 +556,7 @@ footer.legal #sourceOpen{color:var(--ink)}
             <p style="font-size:13px;color:var(--sub);margin:0">Nutzt deinen im Tresor gespeicherten privaten ML-KEM-768 + ECDH P-256 Schlüssel.</p>
             <div>
               <label class="lbl" for="pqcCipherIn">Hybrid-PQC-Paket einfügen (JSON)</label>
-              <textarea id="pqcCipherIn" class="mono" rows="6" placeholder='{"suite":"ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM",...}'></textarea>
+              <textarea id="pqcCipherIn" class="mono" rows="6" autocomplete="off" placeholder='{"suite":"ML-KEM-768+ECDH-P256+HKDF-SHA512+AES-256-GCM",...}'></textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" id="btnPqcDecrypt" class="btn-primary btn-sm">Paket entschlüsseln</button>
@@ -615,7 +615,7 @@ footer.legal #sourceOpen{color:var(--ink)}
             </div>
             <div>
               <label class="lbl" for="phraseSep">Trennzeichen</label>
-              <input id="phraseSep" type="text" value="-" maxlength="3">
+              <input id="phraseSep" type="text" autocomplete="off" value="-" maxlength="3">
             </div>
           </div>
           <label><input type="checkbox" id="phraseAddNum" checked> Zufallszahl anhängen</label>
@@ -645,16 +645,16 @@ footer.legal #sourceOpen{color:var(--ink)}
       <h2 id="entryDlgTitle">Eintrag bearbeiten</h2>
       <button type="button" class="btn-sm" onclick="this.closest('dialog').close()">Schließen</button>
     </div>
-    <form id="entryForm" class="dlg-body stack">
+    <form id="entryForm" class="dlg-body stack" autocomplete="off">
       <input type="hidden" id="enId">
       <div class="row">
         <div>
           <label class="lbl" for="enTitle">Titel</label>
-          <input id="enTitle" type="text" required placeholder="z. B. Firmen-Git-Server">
+          <input id="enTitle" type="text" autocomplete="off" required placeholder="z. B. Firmen-Git-Server">
         </div>
         <div>
           <label class="lbl" for="enCat">Kategorie</label>
-          <select id="enCat">
+          <select id="enCat" autocomplete="off">
             <option value="login">Login</option>
             <option value="api">API-Key / Token</option>
             <option value="note">Sichere Notiz</option>
@@ -665,27 +665,27 @@ footer.legal #sourceOpen{color:var(--ink)}
       <div class="row">
         <div>
           <label class="lbl" for="enUser">Benutzername / E-Mail</label>
-          <input id="enUser" type="text" placeholder="name@betrieb.example">
+          <input id="enUser" type="text" autocomplete="off" placeholder="name@betrieb.example">
         </div>
         <div>
           <label class="lbl" for="enUrl">URL / Dienst</label>
-          <input id="enUrl" type="text" placeholder="https://portal.betrieb.example">
+          <input id="enUrl" type="text" autocomplete="off" placeholder="https://portal.betrieb.example">
         </div>
       </div>
       <div>
         <label class="lbl" for="enPass">Passwort / Geheimnis</label>
         <div style="display:flex;gap:6px">
-          <input id="enPass" type="text" class="mono" placeholder="Passwort oder Schlüssel...">
+          <input id="enPass" type="text" autocomplete="off" spellcheck="false" class="mono" placeholder="Passwort oder Schlüssel...">
           <button type="button" id="btnQuickGen" class="btn-pale btn-sm" style="white-space:nowrap">Generieren</button>
         </div>
       </div>
       <div>
         <label class="lbl" for="enTotp">TOTP 2FA-Secret (Base32, optional)</label>
-        <input id="enTotp" type="text" class="mono" placeholder="z. B. JBSWY3DPEHPK3PXP">
+        <input id="enTotp" type="text" autocomplete="off" spellcheck="false" class="mono" placeholder="z. B. JBSWY3DPEHPK3PXP">
       </div>
       <div>
         <label class="lbl" for="enNotes">Notizen / Recovery-Codes</label>
-        <textarea id="enNotes" rows="3"></textarea>
+        <textarea id="enNotes" rows="3" autocomplete="off" spellcheck="false"></textarea>
       </div>
       <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px">
         <button type="button" id="btnDelEntry" class="btn-danger" hidden>Geöffneten Eintrag löschen</button>
@@ -712,10 +712,10 @@ footer.legal #sourceOpen{color:var(--ink)}
       <hr class="divider">
       <div>
         <strong>Verschlüsselte .vault.json importieren</strong>
-        <input type="file" id="vaultFileInput" aria-label="Verschlüsselte Tresordatei" accept=".json,.vault.json,application/json" style="margin-top:6px">
+        <input type="file" id="vaultFileInput" autocomplete="off" aria-label="Verschlüsselte Tresordatei" accept=".json,.vault.json,application/json" style="margin-top:6px">
         <div style="margin-top:8px">
           <label class="lbl" for="importPw">Master-Passwort der Backup-Datei</label>
-          <input id="importPw" type="password" placeholder="Passwort der .vault.json...">
+          <input id="importPw" type="password" autocomplete="off" placeholder="Passwort der .vault.json...">
         </div>
         <div style="display:flex;gap:8px;margin-top:10px">
           <button type="button" id="btnImportMerge" class="btn-primary">Entschlüsseln und zusammenführen</button>
