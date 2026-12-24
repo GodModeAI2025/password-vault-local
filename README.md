@@ -2,6 +2,20 @@
 
 Die lokale Datei enthält @noble/post-quantum 0.8.0, @noble/hashes 2.5.0 und @noble/curves 2.5.0 unter MIT. Die Lizenztexte stehen direkt im HTML. Für den lokalen Tresor werden PBKDF2-HMAC-SHA-512 mit 600.000 Iterationen und AES-256-GCM eingesetzt. Die hybride Übertragung kombiniert ML-KEM-768 mit ECDH P-256 über HKDF-SHA-512. Kein Schutz vor kompromittierten Geräten. Den Fingerabdruck eines öffentlichen Schlüssels über einen zweiten Weg abgleichen und eine Sicherung einschließlich Schlüssel vor dem Wechsel separat aufbewahren.
 
+## Reste aus früheren Fassungen löschen
+
+In dieser README stand, unbestätigte Bearbeitungen würden nicht unverschlüsselt abgelegt. Das war falsch. Bis zur Fassung vom 21. Dezember 2026 merkten sich Chrome und Firefox die Feldinhalte, um eine Sitzung wiederherstellen zu können, und schrieben sie lesbar in das Browserprofil auf der Festplatte. Das betraf Titel, Benutzername, URL, Passwort, TOTP-Geheimnis und Notizen eines Eintrags, auch wenn er nur geöffnet wurde. Ebenso die Suche und die Textfelder unter **Teilen und sichern**. Beim Speichern landeten die einzeiligen Felder, darunter das Passwort, außerdem dauerhaft in den Formularvorschlägen. In Firefox geschah das immer, in Chrome auf der Website und ohne das TOTP-Geheimnis. Sperren half dagegen nicht. Das Masterpasswort steht in einem Passwortfeld und war nicht betroffen.
+
+Diese Fassung verbietet den Browsern das Merken. Nachgemessen ist das mit Firefox 162 und Chrome 159, Safari ist ungeprüft. Hast du die HTML-Datei heruntergeladen, ersetze sie. Alte Reste löschst du selbst:
+
+1. Unter **Backup** eine verschlüsselte Sicherung herunterladen. Danach alle Tabs mit der App schließen, den Browser beenden und neu starten.
+2. Firefox: Im Menü **Chronik** den Punkt **Neueste Chronik löschen…** wählen, dann **Gesamter Zeitraum**. Haken bei **Browser- und Download-Chronik** und **Gespeicherte Formularinformationen** setzen, alle anderen wegnehmen.
+3. Chrome: Im Dreipunkt-Menü **Browserdaten löschen** wählen, dann unter **Mehr** die Auswahl **Gesamte Zeit**. Haken bei **Browserverlauf** und, unter **Mehr anzeigen**, bei **Autofill-Formulardaten** setzen, alle anderen wegnehmen ([Hilfe von Google](https://support.google.com/chrome/answer/2392709?hl=de&co=GENIE.Platform%3DDesktop)). Beende Chrome danach und starte es noch einmal. Erst dabei verschwindet die letzte Sitzungsdatei.
+
+Der Haken bei **Cookies und Website-Daten**, in Chrome **Cookies und andere Websitedaten**, löscht den Tresor selbst. Beide Browser setzen ihn von sich aus, nimm ihn also weg. Dein übriger Verlauf verschwindet mit, in Chrome auch gespeicherte Adressen und Zahlungskarten. Bist du in Chrome angemeldet, gilt das auch für deine anderen Geräte. Sicherungskopien des Browserprofils, etwa in einem Systembackup, bleiben unberührt.
+
+Hast du Geheimnisse in einem fremden oder gemeinsam genutzten Browserprofil eingegeben oder geöffnet, ersetze sie. Das gilt auch für TOTP-Geheimnisse und Recovery-Codes.
+
 ## Bedienung
 
 Bei gleichzeitiger Bearbeitung schützt der Versionsvergleich den neueren gespeicherten Bestand. Die verschlüsselte Konfliktkopie vor dem Schließen herunterladen und in einem separaten Profil prüfen. Lokale Backups enthalten das Schlüsselpaar, den Unterschriftsschlüssel und die Kontakte. Beim Zusammenführen kommen nur Einträge dazu. Hybridpakete für Empfänger enthalten Einträge und benötigen die getrennte Sicherung des privaten Schlüssels. Manuelle Sperre und automatische Inaktivitätssperre bleiben aktiv. Die Bedienung mit Tastatur und kleinen Bildschirmen wird durch angepasste Beschriftungen und Rückmeldungen unterstützt.
